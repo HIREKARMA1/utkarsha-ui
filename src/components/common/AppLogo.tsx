@@ -31,7 +31,7 @@ export function AppLogo({
             className={cn(
               'truncate font-semibold tracking-[0.08em]',
               compact ? 'text-sm' : 'text-base',
-              inverted ? 'text-sidebar-foreground' : 'text-navy',
+              inverted ? 'text-sidebar-foreground' : 'text-forest',
             )}
           >
             {APP_NAME}

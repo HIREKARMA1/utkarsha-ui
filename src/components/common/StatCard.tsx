@@ -40,7 +40,7 @@ export function StatCard({
         ) : null}
       </CardHeader>
       <CardContent className="space-y-2">
-        <p className="text-3xl font-semibold tracking-tight text-navy">{value}</p>
+        <p className="text-3xl font-semibold tracking-tight text-forest">{value}</p>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {trend
             ? createElement(

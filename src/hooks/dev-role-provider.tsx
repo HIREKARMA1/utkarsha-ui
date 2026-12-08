@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { env } from '@/config/env'
+import { useMemo, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   DevRoleContext,
   type DevRoleContextValue,
@@ -15,7 +15,7 @@ const DEV_USERS: Record<UserRole, DevUser> = {
   },
   YOGA_TEACHER: {
     id: 'dev-yoga',
-    name: 'Priya Nair',
+    name: 'Sasmita Behera',
     email: 'yoga.teacher@utkarsha.local',
     role: 'YOGA_TEACHER',
   },
@@ -25,36 +25,32 @@ const DEV_USERS: Record<UserRole, DevUser> = {
     email: 'tuition.teacher@utkarsha.local',
     role: 'TEACHER',
   },
+  SRC: {
+    id: 'dev-src',
+    name: 'Minati Sahu',
+    email: 'src.worker@utkarsha.local',
+    role: 'SRC',
+  },
 }
 
-const STORAGE_KEY = 'utkarsha.dev.role'
-
-function readInitialRole(): UserRole {
-  if (!env.isDev) return 'ADMIN'
-  const stored = window.localStorage.getItem(STORAGE_KEY)
-  if (stored === 'ADMIN' || stored === 'YOGA_TEACHER' || stored === 'TEACHER') {
-    return stored
-  }
+/** Temporary preview identity is inferred from the active route prefix. */
+export function roleFromPath(pathname: string): UserRole {
+  if (pathname.startsWith('/yoga')) return 'YOGA_TEACHER'
+  if (pathname.startsWith('/teacher')) return 'TEACHER'
+  if (pathname.startsWith('/src')) return 'SRC'
   return 'ADMIN'
 }
 
 export function DevRoleProvider({ children }: { children: ReactNode }) {
-  const [role, setRoleState] = useState<UserRole>(readInitialRole)
-
-  const setRole = useCallback((nextRole: UserRole) => {
-    if (!env.isDev) return
-    setRoleState(nextRole)
-    window.localStorage.setItem(STORAGE_KEY, nextRole)
-  }, [])
+  const { pathname } = useLocation()
+  const role = roleFromPath(pathname)
 
   const value = useMemo<DevRoleContextValue>(
     () => ({
       user: DEV_USERS[role],
       role,
-      setRole,
-      isDevRoleSelectorEnabled: env.isDev,
     }),
-    [role, setRole],
+    [role],
   )
 
   return (

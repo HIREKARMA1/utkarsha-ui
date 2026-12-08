@@ -1,5 +1,6 @@
 import { BrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Toaster } from 'sonner'
 import { DevRoleProvider } from '@/hooks/dev-role-provider'
 import { AppRoutes } from '@/routes'
 
@@ -15,11 +16,12 @@ const queryClient = new QueryClient({
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <DevRoleProvider>
-        <BrowserRouter>
+      <BrowserRouter>
+        <DevRoleProvider>
           <AppRoutes />
-        </BrowserRouter>
-      </DevRoleProvider>
+          <Toaster richColors position="top-right" closeButton />
+        </DevRoleProvider>
+      </BrowserRouter>
     </QueryClientProvider>
   )
 }

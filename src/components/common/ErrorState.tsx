@@ -29,7 +29,7 @@ export function ErrorState({
       <div className="mb-4 rounded-full bg-destructive/10 p-3 text-destructive">
         <AlertTriangle className="h-6 w-6" />
       </div>
-      <h3 className="text-base font-semibold text-navy">{title}</h3>
+      <h3 className="text-base font-semibold text-forest">{title}</h3>
       <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
       <div className="mt-4 flex items-center gap-2">
         {onRetry ? (

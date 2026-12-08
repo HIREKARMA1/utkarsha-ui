@@ -22,7 +22,7 @@ export function PageHeader({
       )}
     >
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold text-navy">{title}</h1>
+        <h1 className="text-2xl font-semibold text-forest">{title}</h1>
         {description ? (
           <p className="max-w-3xl text-sm text-muted-foreground">{description}</p>
         ) : null}

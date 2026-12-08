@@ -34,6 +34,14 @@
   --color-saffron-foreground: var(--saffron-foreground);
   --color-navy: var(--navy);
   --color-navy-foreground: var(--navy-foreground);
+  --color-teal: var(--teal);
+  --color-teal-foreground: var(--teal-foreground);
+  --color-forest: var(--forest);
+  --color-forest-foreground: var(--forest-foreground);
+  --color-mint: var(--mint);
+  --color-mint-foreground: var(--mint-foreground);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -44,48 +52,62 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --font-sans: "Source Sans 3", "Segoe UI", "Noto Sans", sans-serif;
   --font-display: "IBM Plex Sans", "Source Sans 3", "Segoe UI", sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
 }
 
 :root {
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 
-  /* Government portal palette: Navy, Saffron, White + subtle green */
-  --background: oklch(0.975 0.006 250);
-  --foreground: oklch(0.22 0.04 255);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.04 255);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.04 255);
-  --primary: oklch(0.32 0.07 255);
-  --primary-foreground: oklch(0.98 0.005 95);
-  --secondary: oklch(0.94 0.015 250);
-  --secondary-foreground: oklch(0.28 0.05 255);
-  --muted: oklch(0.95 0.01 250);
-  --muted-foreground: oklch(0.5 0.03 250);
-  --accent: oklch(0.93 0.02 250);
-  --accent-foreground: oklch(0.28 0.05 255);
-  --destructive: oklch(0.55 0.2 25);
-  --border: oklch(0.88 0.015 250);
-  --input: oklch(0.88 0.015 250);
-  --ring: oklch(0.42 0.08 255);
+  /*
+   * Constituency Command Centre theme:
+   * chrome #1B392B, accent gold #E6C17A, surface #F5F6F4
+   */
+  --background: #f5f6f4;
+  --foreground: #1b392b;
+  --card: #ffffff;
+  --card-foreground: #1b392b;
+  --popover: #ffffff;
+  --popover-foreground: #1b392b;
 
-  --navy: oklch(0.28 0.07 255);
-  --navy-foreground: oklch(0.98 0.005 95);
-  --saffron: oklch(0.72 0.16 55);
-  --saffron-foreground: oklch(0.25 0.05 50);
-  --success: oklch(0.48 0.1 150);
-  --success-foreground: oklch(0.98 0.01 150);
-  --warning: oklch(0.72 0.14 70);
-  --warning-foreground: oklch(0.28 0.05 55);
+  --primary: #1b392b;
+  --primary-foreground: #ffffff;
 
-  --sidebar: oklch(0.26 0.06 255);
-  --sidebar-foreground: oklch(0.93 0.01 250);
-  --sidebar-primary: oklch(0.72 0.16 55);
-  --sidebar-primary-foreground: oklch(0.25 0.05 50);
-  --sidebar-accent: oklch(0.34 0.06 255);
-  --sidebar-accent-foreground: oklch(0.98 0.005 95);
-  --sidebar-border: oklch(0.35 0.05 255);
-  --sidebar-ring: oklch(0.72 0.16 55);
+  --secondary: #e8efe9;
+  --secondary-foreground: #1b392b;
+  --muted: #eef2ef;
+  --muted-foreground: #64756c;
+  --accent: #f6ebd2;
+  --accent-foreground: #1b392b;
+  --destructive: #dc2626;
+  --border: #e2e8e4;
+  --input: #e2e8e4;
+  --ring: #e6c17a;
+
+  --forest: #1b392b;
+  --forest-foreground: #f8faf8;
+  --teal: #2f6f5e;
+  --teal-foreground: #ffffff;
+  --mint: #e6c17a;
+  --mint-foreground: #1b392b;
+  --gold: #e6c17a;
+  --gold-foreground: #1b392b;
+  --navy: #1b392b;
+  --navy-foreground: #f8faf8;
+  --saffron: #d97706;
+  --saffron-foreground: #3b2a05;
+  --success: #15803d;
+  --success-foreground: #f0fdf4;
+  --warning: #d97706;
+  --warning-foreground: #3b2a05;
+
+  --sidebar: #1b392b;
+  --sidebar-foreground: #e8efe9;
+  --sidebar-primary: #e6c17a;
+  --sidebar-primary-foreground: #1b392b;
+  --sidebar-accent: #2a4a3a;
+  --sidebar-accent-foreground: #f8faf8;
+  --sidebar-border: #2f4f3d;
+  --sidebar-ring: #e6c17a;
 }
 
 @layer base {
