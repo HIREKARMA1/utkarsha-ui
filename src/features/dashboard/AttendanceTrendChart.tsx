@@ -9,6 +9,7 @@ import {
 } from 'recharts'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ATTENDANCE_TREND } from '@/features/dashboard/mock-data'
+import { THEME } from '@/constants/theme'
 
 interface AttendanceTrendChartProps {
   title?: string
@@ -28,23 +29,23 @@ export function AttendanceTrendChart({
       <CardContent className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={ATTENDANCE_TREND}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#d9e2ec" />
+            <CartesianGrid strokeDasharray="3 3" stroke={THEME.border} />
             <XAxis dataKey="day" tick={{ fontSize: 12 }} />
             <YAxis domain={[70, 100]} tick={{ fontSize: 12 }} unit="%" />
             <Tooltip
               formatter={(value) => [`${value}%`, 'Attendance']}
               contentStyle={{
                 borderRadius: '8px',
-                borderColor: '#d0d7de',
+                borderColor: THEME.border,
                 fontSize: '12px',
               }}
             />
             <Line
               type="monotone"
               dataKey="rate"
-              stroke="#1B3A5F"
+              stroke={THEME.chrome}
               strokeWidth={2}
-              dot={{ r: 3, fill: '#FF9933' }}
+              dot={{ r: 3, fill: THEME.gold }}
               activeDot={{ r: 5 }}
             />
           </LineChart>

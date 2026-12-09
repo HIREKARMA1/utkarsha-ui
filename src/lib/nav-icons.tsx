@@ -1,13 +1,19 @@
 import {
+  Activity,
   BarChart3,
+  Building2,
+  Camera,
   CircleUser,
   ClipboardCheck,
+  ClipboardList,
   FileText,
   GraduationCap,
+  History,
   Image,
   Layers,
   LayoutDashboard,
   MapPin,
+  Settings,
   UserRound,
   Users,
   type LucideIcon,
@@ -25,6 +31,12 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Image,
   BarChart3,
   CircleUser,
+  Building2,
+  Activity,
+  Camera,
+  ClipboardList,
+  History,
+  Settings,
 }
 
 export function getNavIcon(name: string): LucideIcon {

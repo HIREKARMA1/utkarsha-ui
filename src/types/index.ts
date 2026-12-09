@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 
-export type UserRole = 'ADMIN' | 'YOGA_TEACHER' | 'TEACHER'
+/** Field programmes are Yoga, Teacher (tuition), SRC. Admin reviews all three. */
+export type UserRole = 'ADMIN' | 'YOGA_TEACHER' | 'TEACHER' | 'SRC'
 
 export interface NavItem {
   title: string
-  href: string
+  /** Present for leaf links. Groups omit href and use children. */
+  href?: string
   icon: string
+  children?: NavItem[]
 }
 
 export interface BreadcrumbItem {

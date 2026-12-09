@@ -4,19 +4,37 @@ import { AppHeader } from '@/components/layout/AppHeader'
 import { AppSidebar } from '@/components/layout/AppSidebar'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useDevRole } from '@/hooks/use-dev-role'
-import { NAV_BY_ROLE } from '@/config/navigation'
+import { isNavHrefActive, NAV_BY_ROLE } from '@/config/navigation'
 import { ROLE_LABELS } from '@/constants/roles'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { cn } from '@/lib/utils'
-import type { BreadcrumbItem } from '@/types'
+import type { BreadcrumbItem, NavItem } from '@/types'
+
+function flattenNavLinks(items: NavItem[]): Array<{ href: string; title: string }> {
+  return items.flatMap((item) => {
+    if (item.children?.length) return flattenNavLinks(item.children)
+    if (!item.href) return []
+    return [{ href: item.href, title: item.title }]
+  })
+}
 
 function resolvePageMeta(
   pathname: string,
+  search: string,
   roleLabel: string,
   navTitles: Array<{ href: string; title: string }>,
 ): { title: string; breadcrumbs: BreadcrumbItem[] } {
-  const match = navTitles.find((item) => pathname.startsWith(item.href))
-  const title = match?.title ?? 'Dashboard'
+  const exact = navTitles.find((item) =>
+    isNavHrefActive(item.href, pathname, search),
+  )
+  const fallback = navTitles.find((item) => {
+    const path = item.href.split('?')[0]
+    return pathname === path || pathname.startsWith(`${path}/`)
+  })
+  const title =
+    exact?.title ??
+    fallback?.title ??
+    (pathname.endsWith('/profile') ? 'My Profile' : 'Dashboard')
   return {
     title,
     breadcrumbs: [
@@ -32,14 +50,17 @@ export function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
   const { role } = useDevRole()
-  const nav = NAV_BY_ROLE[role]
+  const nav = flattenNavLinks(NAV_BY_ROLE[role])
   const { title, breadcrumbs } = resolvePageMeta(
     location.pathname,
+    location.search,
     ROLE_LABELS[role],
     nav,
   )
 
   usePageTitle(title)
+
+  const isYoga = role === 'YOGA_TEACHER'
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -75,7 +96,12 @@ export function DashboardLayout() {
           breadcrumbs={breadcrumbs}
           onMenuClick={() => setMobileOpen(true)}
         />
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main
+          className={cn(
+            'flex-1',
+            isYoga ? 'px-4 py-4 sm:px-6 lg:px-8' : 'px-4 py-6 sm:px-6 lg:px-8',
+          )}
+        >
           <div className="mx-auto w-full max-w-7xl">
             <Outlet />
           </div>
