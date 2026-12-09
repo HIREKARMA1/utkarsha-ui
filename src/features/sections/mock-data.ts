@@ -51,6 +51,8 @@ export interface PhotoRecord {
   capturedAt: string
   status: 'Pending' | 'Verified' | 'Rejected'
   note: string
+  /** Demo preview image for the verification card */
+  imageUrl: string
 }
 
 export interface FieldBatchRecord {
@@ -450,6 +452,8 @@ export const MOCK_PHOTOS: PhotoRecord[] = [
     capturedAt: 'Today, 06:48 IST',
     status: 'Pending',
     note: 'Session start selfie',
+    imageUrl:
+      'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=80',
   },
   {
     id: 'p2',
@@ -459,6 +463,8 @@ export const MOCK_PHOTOS: PhotoRecord[] = [
     capturedAt: 'Today, 17:12 IST',
     status: 'Pending',
     note: 'Classroom overview',
+    imageUrl:
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80',
   },
   {
     id: 'p3',
@@ -468,6 +474,8 @@ export const MOCK_PHOTOS: PhotoRecord[] = [
     capturedAt: 'Yesterday, 16:40 IST',
     status: 'Verified',
     note: 'Board work evidence',
+    imageUrl:
+      'https://images.unsplash.com/photo-1580582932707-520aed937bd7?auto=format&fit=crop&w=900&q=80',
   },
   {
     id: 'p4',
@@ -477,6 +485,8 @@ export const MOCK_PHOTOS: PhotoRecord[] = [
     capturedAt: 'Yesterday, 06:10 IST',
     status: 'Rejected',
     note: 'Blurred / retake needed',
+    imageUrl:
+      'https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?auto=format&fit=crop&w=900&q=80',
   },
   {
     id: 'p5',
@@ -486,6 +496,8 @@ export const MOCK_PHOTOS: PhotoRecord[] = [
     capturedAt: '06 Mar, 15:45 IST',
     status: 'Verified',
     note: 'Group activity',
+    imageUrl:
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80',
   },
   {
     id: 'p6',
@@ -495,6 +507,8 @@ export const MOCK_PHOTOS: PhotoRecord[] = [
     capturedAt: '06 Mar, 17:50 IST',
     status: 'Pending',
     note: 'Experiment demo',
+    imageUrl:
+      'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=900&q=80',
   },
 ]
 

@@ -14,6 +14,7 @@ import {
   REPORT_PROGRAMMES,
   REPORT_STATUSES,
 } from '@/features/daily-reports/mock-data'
+import { FILTER_INPUT, FILTER_TRIGGER } from '@/lib/admin-ui'
 
 interface DailyReportsToolbarProps {
   search: string
@@ -87,7 +88,7 @@ export function DailyReportsToolbar({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Search worker or report ID"
             aria-label="Search worker or report ID"
-            className="h-10 rounded-lg border-border bg-card pl-9 shadow-sm"
+            className={FILTER_INPUT}
           />
         </div>
 
@@ -95,7 +96,7 @@ export function DailyReportsToolbar({
           <Select value={programme} onValueChange={onProgrammeChange}>
             <SelectTrigger
               aria-label="Filter by programme"
-              className="h-10 w-full rounded-lg border-border bg-card shadow-sm"
+              className={FILTER_TRIGGER}
             >
               <SelectValue placeholder="All programmes" />
             </SelectTrigger>
@@ -111,7 +112,7 @@ export function DailyReportsToolbar({
           <Select value={block} onValueChange={onBlockChange}>
             <SelectTrigger
               aria-label="Filter by block"
-              className="h-10 w-full rounded-lg border-border bg-card shadow-sm"
+              className={FILTER_TRIGGER}
             >
               <SelectValue placeholder="All blocks" />
             </SelectTrigger>
@@ -127,7 +128,7 @@ export function DailyReportsToolbar({
           <Select value={date} onValueChange={onDateChange}>
             <SelectTrigger
               aria-label="Filter by date"
-              className="h-10 w-full rounded-lg border-border bg-card shadow-sm"
+              className={FILTER_TRIGGER}
             >
               <SelectValue placeholder="Today" />
             </SelectTrigger>
@@ -143,7 +144,7 @@ export function DailyReportsToolbar({
           <Select value={status} onValueChange={onStatusChange}>
             <SelectTrigger
               aria-label="Filter by status"
-              className="h-10 w-full rounded-lg border-border bg-card shadow-sm"
+              className={FILTER_TRIGGER}
             >
               <SelectValue placeholder="All status" />
             </SelectTrigger>

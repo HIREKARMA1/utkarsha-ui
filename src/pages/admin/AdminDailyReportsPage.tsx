@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { AdminPageFrame } from '@/components/admin/AdminPageFrame'
+import { AdminPanelCard } from '@/components/admin/AdminPanelCard'
 import { DailyReportsHero } from '@/features/daily-reports/DailyReportsHero'
 import {
   buildReportKpis,
@@ -96,93 +98,93 @@ export function AdminDailyReportsPage() {
     programme === 'Yoga' || programme === 'Teacher' || programme === 'SRC'
 
   return (
-    <div className="-mx-4 -mt-2 sm:-mx-6 lg:-mx-8">
-      <DailyReportsHero
-        programme={programmeScoped ? programme : undefined}
-      />
+    <AdminPageFrame
+      hero={
+        <DailyReportsHero
+          programme={programmeScoped ? programme : undefined}
+        />
+      }
+    >
+      <DailyReportsKpiCards items={kpis} />
 
-      <div className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-        <DailyReportsKpiCards items={kpis} />
+      <AdminPanelCard>
+        <DailyReportsToolbar
+          search={search}
+          onSearchChange={(value) => {
+            setSearch(value)
+            setPage(1)
+          }}
+          programme={programme}
+          onProgrammeChange={(value) => {
+            setProgramme(value)
+            setPage(1)
+          }}
+          block={block}
+          onBlockChange={(value) => {
+            setBlock(value)
+            setPage(1)
+          }}
+          date={date}
+          onDateChange={(value) => {
+            setDate(value)
+            setPage(1)
+          }}
+          status={status}
+          onStatusChange={(value) => {
+            setStatus(value)
+            setPage(1)
+          }}
+          sectionTitle="Daily Reports"
+          sectionDescription={
+            programme === 'Yoga'
+              ? 'Yoga session reports with photo proof for admin verification.'
+              : 'Search, filter and review submitted field reports.'
+          }
+          onExport={() => {
+            downloadCsv(
+              `daily-reports-${date.toLowerCase().replaceAll(' ', '-')}.csv`,
+              [
+                'Report',
+                'Worker',
+                'Programme',
+                'Location',
+                'Block',
+                'Submitted',
+                'Key figure',
+                'Status',
+              ],
+              filteredReports.map((report) => [
+                report.reportId,
+                report.worker,
+                report.programme,
+                report.location,
+                report.block,
+                `${report.dateGroup} ${report.submitted}`,
+                report.keyFigure,
+                report.status,
+              ]),
+            )
+            toast.success(`Exported ${filteredReports.length} reports`)
+          }}
+          onSubmitReport={() =>
+            toast.message('Submit report flow will connect with the API')
+          }
+        />
 
-        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-          <DailyReportsToolbar
-            search={search}
-            onSearchChange={(value) => {
-              setSearch(value)
-              setPage(1)
-            }}
-            programme={programme}
-            onProgrammeChange={(value) => {
-              setProgramme(value)
-              setPage(1)
-            }}
-            block={block}
-            onBlockChange={(value) => {
-              setBlock(value)
-              setPage(1)
-            }}
-            date={date}
-            onDateChange={(value) => {
-              setDate(value)
-              setPage(1)
-            }}
-            status={status}
-            onStatusChange={(value) => {
-              setStatus(value)
-              setPage(1)
-            }}
-            sectionTitle="Daily Reports"
-            sectionDescription={
-              programme === 'Yoga'
-                ? 'Yoga session reports with photo proof for admin verification.'
-                : 'Search, filter and review submitted field reports.'
-            }
-            onExport={() => {
-              downloadCsv(
-                `daily-reports-${date.toLowerCase().replaceAll(' ', '-')}.csv`,
-                [
-                  'Report',
-                  'Worker',
-                  'Programme',
-                  'Location',
-                  'Block',
-                  'Submitted',
-                  'Key figure',
-                  'Status',
-                ],
-                filteredReports.map((report) => [
-                  report.reportId,
-                  report.worker,
-                  report.programme,
-                  report.location,
-                  report.block,
-                  `${report.dateGroup} ${report.submitted}`,
-                  report.keyFigure,
-                  report.status,
-                ]),
-              )
-              toast.success(`Exported ${filteredReports.length} reports`)
-            }}
-            onSubmitReport={() =>
-              toast.message('Submit report flow will connect with the API')
-            }
-          />
+        <DailyReportsTable
+          reports={pageReports}
+          onView={openReport}
+          onReview={openReport}
+        />
 
-          <DailyReportsTable
-            reports={pageReports}
-            onView={openReport}
-            onReview={openReport}
-          />
-
-          <DailyReportsPagination
-            page={safePage}
-            pageSize={PAGE_SIZE}
-            total={filteredReports.length}
-            onPageChange={setPage}
-            summarySuffix={date === 'Today' ? 'reports today' : 'reports'}
-          />
-        </div>
-      </div>
+        <DailyReportsPagination
+          page={safePage}
+          pageSize={PAGE_SIZE}
+          total={filteredReports.length}
+          onPageChange={setPage}
+          summarySuffix={date === 'Today' ? 'reports today' : 'reports'}
+        />
+      </AdminPanelCard>
 
       <ReportReviewDialog
         open={dialogOpen}
@@ -207,6 +209,6 @@ export function AdminDailyReportsPage() {
           toast.success(`${report.reportId} returned for correction`)
         }}
       />
-    </div>
+    </AdminPageFrame>
   )
 }

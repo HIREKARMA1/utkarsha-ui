@@ -51,10 +51,11 @@ function PaginationLink({
       data-slot="pagination-link"
       className={cn(
         buttonVariants({
-          variant: isActive ? 'outline' : 'ghost',
+          variant: isActive ? 'default' : 'ghost',
           size,
         }),
-        isActive && 'border-primary text-primary',
+        isActive &&
+          'border-transparent bg-forest text-forest-foreground hover:bg-forest/90 hover:text-forest-foreground',
         className,
       )}
       {...props}

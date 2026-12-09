@@ -1,24 +1,14 @@
 import { useEffect, useState } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import {
-  ChevronDown,
-  ChevronsLeft,
-  ChevronsRight,
-  LogOut,
-  Settings,
-  UserRound,
-} from 'lucide-react'
-import { toast } from 'sonner'
+import { NavLink, useLocation } from 'react-router-dom'
+import { ChevronDown, ChevronsLeft, ChevronsRight } from 'lucide-react'
 import { AppLogo } from '@/components/common/AppLogo'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Separator } from '@/components/ui/separator'
 import {
   isNavGroupActive,
   isNavHrefActive,
   NAV_BY_ROLE,
-  PROFILE_PATH_BY_ROLE,
 } from '@/config/navigation'
 import { ROLE_LABELS } from '@/constants/roles'
 import { useDevRole } from '@/hooks/use-dev-role'
@@ -154,10 +144,8 @@ export function AppSidebar({
   className,
   onNavigate,
 }: AppSidebarProps) {
-  const navigate = useNavigate()
   const { user, role } = useDevRole()
   const items = NAV_BY_ROLE[role]
-  const profilePath = PROFILE_PATH_BY_ROLE[role]
   const isYoga = role === 'YOGA_TEACHER'
   const initials = user.name
     .split(' ')
@@ -165,12 +153,6 @@ export function AppSidebar({
     .join('')
     .slice(0, 2)
     .toUpperCase()
-
-  const handleLogout = () => {
-    onNavigate?.()
-    toast.message('Signed out')
-    navigate('/login', { replace: true })
-  }
 
   return (
     <aside
@@ -245,17 +227,11 @@ export function AppSidebar({
       </ScrollArea>
 
       <div className="relative border-t border-sidebar-border p-4">
-        <button
-          type="button"
-          onClick={() => {
-            onNavigate?.()
-            navigate(profilePath)
-          }}
+        <div
           className={cn(
-            'flex w-full items-center gap-3 rounded-xl text-left transition-colors hover:bg-sidebar-accent',
+            'flex items-center gap-3 rounded-xl',
             collapsed ? 'justify-center p-1' : 'p-1.5',
           )}
-          title={collapsed ? 'My Profile' : undefined}
         >
           <Avatar className="h-9 w-9 border border-sidebar-border">
             <AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground">
@@ -272,61 +248,7 @@ export function AppSidebar({
               </p>
             </div>
           ) : null}
-        </button>
-
-        {!collapsed ? (
-          <>
-            <Separator className="my-3 bg-sidebar-border" />
-            <div className="grid gap-1">
-              <Button
-                type="button"
-                variant="ghost"
-                className="h-9 justify-start px-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                onClick={() => {
-                  onNavigate?.()
-                  navigate(profilePath)
-                }}
-              >
-                <UserRound className="h-4 w-4" />
-                Profile
-              </Button>
-              {isYoga ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="h-9 justify-start px-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                  onClick={() => {
-                    onNavigate?.()
-                    navigate('/yoga/settings')
-                  }}
-                >
-                  <Settings className="h-4 w-4" />
-                  Settings
-                </Button>
-              ) : null}
-              <Button
-                type="button"
-                variant="ghost"
-                className="h-9 justify-start px-2 text-red-300 hover:bg-sidebar-accent hover:text-red-200"
-                onClick={handleLogout}
-              >
-                <LogOut className="h-4 w-4" />
-                Logout
-              </Button>
-            </div>
-          </>
-        ) : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="mt-2 text-red-300 hover:bg-sidebar-accent hover:text-red-200"
-            onClick={handleLogout}
-            aria-label="Logout"
-          >
-            <LogOut className="h-4 w-4" />
-          </Button>
-        )}
+        </div>
       </div>
     </aside>
   )

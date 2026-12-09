@@ -10,31 +10,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import type { DailyReportRow, ReportProgramme } from '@/features/daily-reports/types'
+import type { DailyReportRow } from '@/features/daily-reports/types'
+import {
+  personInitials,
+  PROGRAMME_AVATAR,
+  PROGRAMME_PILL,
+} from '@/lib/admin-ui'
 import { cn } from '@/lib/utils'
-
-const PROGRAMME_PILL: Record<ReportProgramme, string> = {
-  Yoga: 'bg-[#DDF3E4] text-[#1F6B43]',
-  Teacher: 'bg-[#E8E4F7] text-[#5B4B8A]',
-  SRC: 'bg-[#F6EBD2] text-[#8A6A2F]',
-}
-
-const AVATAR_TONE: Record<ReportProgramme, string> = {
-  Yoga: 'bg-[#1F6B43] text-white',
-  Teacher: 'bg-[#5B4B8A] text-white',
-  SRC: 'bg-[#C9A45A] text-white',
-}
-
-function initials(name: string) {
-  return name
-    .replace(/^(Smt\.|Sri)\s+/i, '')
-    .split(' ')
-    .filter(Boolean)
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-}
 
 function reportIdTone(status: DailyReportRow['status']) {
   if (status === 'Returned') return 'bg-[#FEE2E2] text-[#B91C1C]'
@@ -120,10 +102,10 @@ export function DailyReportsTable({
                       <AvatarFallback
                         className={cn(
                           'text-xs font-semibold',
-                          AVATAR_TONE[report.programme],
+                          PROGRAMME_AVATAR[report.programme],
                         )}
                       >
-                        {initials(report.worker)}
+                        {personInitials(report.worker)}
                       </AvatarFallback>
                     </Avatar>
                     <span className="font-semibold text-foreground">
