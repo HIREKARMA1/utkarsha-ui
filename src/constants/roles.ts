@@ -4,7 +4,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: 'Administrator',
   YOGA_TEACHER: 'Yoga Teacher',
   TEACHER: 'Tuition Teacher',
-  SRC: 'SRC (Jana Seba Kendra)',
+  SRC: 'SRC',
 }
 
 export const ROLE_OPTIONS: Array<{ value: UserRole; label: string }> = [

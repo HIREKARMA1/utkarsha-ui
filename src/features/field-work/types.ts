@@ -32,6 +32,7 @@ export interface TeacherClass {
   schedule: string
   students: number
   venue: string
+  block: string
   status: 'Today' | 'Upcoming'
 }
 

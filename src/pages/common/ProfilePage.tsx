@@ -10,7 +10,6 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Separator } from '@/components/ui/separator'
 import { ROLE_LABELS } from '@/constants/roles'
 import { useDevRole } from '@/hooks/use-dev-role'
 import { usePageTitle } from '@/hooks/use-page-title'
@@ -33,7 +32,7 @@ const ROLE_DEFAULTS = {
   },
   SRC: {
     phone: '+91 98765 40004',
-    location: 'Gopalpur Jana Seba Kendra',
+    location: 'Gopalpur SRC Centre',
     assignment: 'Scheme facilitation & applicant updates',
   },
 } as const
@@ -47,9 +46,6 @@ export function ProfilePage() {
   const [email, setEmail] = useState(user.email)
   const [phone, setPhone] = useState<string>(defaults.phone)
   const [location, setLocation] = useState<string>(defaults.location)
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
 
   usePageTitle('My Profile')
 
@@ -66,25 +62,6 @@ export function ProfilePage() {
       return
     }
     toast.success('Profile details saved')
-  }
-
-  const handleChangePassword = () => {
-    if (!currentPassword || !newPassword) {
-      toast.error('Enter current and new password')
-      return
-    }
-    if (newPassword.length < 8) {
-      toast.error('New password must be at least 8 characters')
-      return
-    }
-    if (newPassword !== confirmPassword) {
-      toast.error('New password and confirmation do not match')
-      return
-    }
-    setCurrentPassword('')
-    setNewPassword('')
-    setConfirmPassword('')
-    toast.success('Password updated (preview — API in Phase 11.2)')
   }
 
   const handleLogout = () => {
@@ -165,50 +142,6 @@ export function ProfilePage() {
       </SectionCard>
 
       <SectionCard padded>
-        <h3 className="text-base font-semibold text-forest">Change password</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Local preview only — real password change will use the auth API later.
-        </p>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          <div className="space-y-2">
-            <Label htmlFor="current-password">Current password</Label>
-            <Input
-              id="current-password"
-              type="password"
-              autoComplete="current-password"
-              value={currentPassword}
-              onChange={(event) => setCurrentPassword(event.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="new-password">New password</Label>
-            <Input
-              id="new-password"
-              type="password"
-              autoComplete="new-password"
-              value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="confirm-password">Confirm password</Label>
-            <Input
-              id="confirm-password"
-              type="password"
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-            />
-          </div>
-        </div>
-        <div className="mt-5">
-          <Button type="button" variant="outline" onClick={handleChangePassword}>
-            Update password
-          </Button>
-        </div>
-
-        <Separator className="my-6" />
-
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-medium text-forest">Sign out</p>

@@ -10,6 +10,8 @@ import {
   GraduationCap,
   History,
   Image,
+  BookOpen,
+  Ellipsis,
   Layers,
   LayoutDashboard,
   MapPin,
@@ -37,6 +39,8 @@ const ICON_MAP: Record<string, LucideIcon> = {
   ClipboardList,
   History,
   Settings,
+  BookOpen,
+  Ellipsis,
 }
 
 export function getNavIcon(name: string): LucideIcon {

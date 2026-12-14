@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { AppSidebar } from '@/components/layout/AppSidebar'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { MobileBottomNav } from '@/components/layout/MobileBottomNav'
 import { useDevRole } from '@/hooks/use-dev-role'
 import { isNavHrefActive, NAV_BY_ROLE } from '@/config/navigation'
 import { ROLE_LABELS } from '@/constants/roles'
@@ -45,9 +46,41 @@ function resolvePageMeta(
   }
 }
 
+function MobileBreadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+  if (items.length === 0) return null
+  return (
+    <nav
+      aria-label="Breadcrumb"
+      className="mb-3 flex flex-wrap items-center gap-1 lg:hidden"
+    >
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1
+        return (
+          <span key={`${item.label}-${index}`} className="flex items-center gap-1">
+            {index > 0 ? <ChevronRight className="h-3.5 w-3.5 text-gold/80" /> : null}
+            {item.href && !isLast ? (
+              <Link to={item.href} className="text-xs font-medium text-gold">
+                {item.label}
+              </Link>
+            ) : (
+              <span
+                className={cn(
+                  'text-xs font-medium',
+                  isLast ? 'text-forest' : 'text-gold',
+                )}
+              >
+                {item.label}
+              </span>
+            )}
+          </span>
+        )
+      })}
+    </nav>
+  )
+}
+
 export function DashboardLayout() {
   const [collapsed, setCollapsed] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
   const { role } = useDevRole()
   const nav = flattenNavLinks(NAV_BY_ROLE[role])
@@ -76,37 +109,22 @@ export function DashboardLayout() {
         />
       </div>
 
-      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-72 p-0">
-          <SheetHeader className="sr-only">
-            <SheetTitle>Navigation</SheetTitle>
-          </SheetHeader>
-          <AppSidebar
-            collapsed={false}
-            onToggleCollapse={() => undefined}
-            onNavigate={() => setMobileOpen(false)}
-            className="h-full"
-          />
-        </SheetContent>
-      </Sheet>
-
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppHeader
-          title={title}
-          breadcrumbs={breadcrumbs}
-          onMenuClick={() => setMobileOpen(true)}
-        />
+        <AppHeader title={title} breadcrumbs={breadcrumbs} />
         <main
           className={cn(
-            'flex-1',
-            isYoga ? 'px-4 py-4 sm:px-6 lg:px-8' : 'px-4 py-6 sm:px-6 lg:px-8',
+            'flex-1 pb-24 lg:pb-6',
+            isYoga ? 'px-4 pt-4 sm:px-6 lg:px-8' : 'px-4 pt-6 sm:px-6 lg:px-8',
           )}
         >
           <div className="mx-auto w-full max-w-7xl">
+            {!isYoga ? <MobileBreadcrumbs items={breadcrumbs} /> : null}
             <Outlet />
           </div>
         </main>
       </div>
+
+      <MobileBottomNav />
     </div>
   )
 }

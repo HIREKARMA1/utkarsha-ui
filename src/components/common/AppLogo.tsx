@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 import { APP_NAME } from '@/constants/branding'
-import logoUrl from '@/assets/logo.svg'
+import logoUrl from '@/assets/utkarsha-logo.png'
 
 interface AppLogoProps {
   className?: string
@@ -16,39 +16,19 @@ export function AppLogo({
   inverted = false,
 }: AppLogoProps) {
   return (
-    <div className={cn('flex items-center gap-3', className)}>
+    <div className={cn('flex items-center gap-2.5', className)}>
       <img
         src={logoUrl}
-        alt={`${APP_NAME} logo placeholder`}
+        alt={`${APP_NAME} logo`}
         className={cn(
-          'rounded-md shadow-sm',
-          compact ? 'h-8 w-8' : 'h-10 w-10',
+          'rounded-md object-contain object-left shadow-sm',
+          compact ? 'h-9 w-auto max-w-[120px]' : 'h-12 w-auto max-w-[160px]',
+          !showText && (compact ? 'h-8 max-w-[40px] object-left' : 'h-10 max-w-[48px] object-left'),
         )}
       />
-      {showText ? (
-        <div className="min-w-0">
-          <p
-            className={cn(
-              'truncate font-semibold tracking-[0.08em]',
-              compact ? 'text-sm' : 'text-base',
-              inverted ? 'text-sidebar-foreground' : 'text-forest',
-            )}
-          >
-            {APP_NAME}
-          </p>
-          {!compact ? (
-            <p
-              className={cn(
-                'truncate text-[11px] leading-tight',
-                inverted
-                  ? 'text-sidebar-foreground/70'
-                  : 'text-muted-foreground',
-              )}
-            >
-              Program Management
-            </p>
-          ) : null}
-        </div>
+      {/* Wordmark is included in the brand logo artwork when showText is true */}
+      {showText && inverted ? (
+        <span className="sr-only">{APP_NAME}</span>
       ) : null}
     </div>
   )

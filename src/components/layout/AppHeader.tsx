@@ -1,13 +1,14 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell,
+  CalendarDays,
   ChevronDown,
   ChevronRight,
   LogOut,
   MapPin,
-  Menu,
   UserRound,
 } from 'lucide-react'
+import { AppLogo } from '@/components/common/AppLogo'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,34 +21,47 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { ROLE_LABELS } from '@/constants/roles'
-import { PROFILE_PATH_BY_ROLE } from '@/config/navigation'
+import { DASHBOARD_PATH_BY_ROLE, PROFILE_PATH_BY_ROLE } from '@/config/navigation'
 import { useDevRole } from '@/hooks/use-dev-role'
 import type { BreadcrumbItem } from '@/types'
 import { COMMAND_CENTRE_META } from '@/features/dashboard/admin-command-centre-data'
-import { YOGA_CENTRE } from '@/features/yoga/dashboard-data'
+import { CURRENT_TEACHER } from '@/features/teacher/dashboard-data'
+import { CURRENT_YOGA_TEACHER as YOGA_CENTRE } from '@/features/yoga/seed-data'
 import { cn } from '@/lib/utils'
 
 interface AppHeaderProps {
   title: string
   breadcrumbs?: BreadcrumbItem[]
-  onMenuClick?: () => void
 }
 
-export function AppHeader({ title, breadcrumbs = [], onMenuClick }: AppHeaderProps) {
+export function AppHeader({ title, breadcrumbs = [] }: AppHeaderProps) {
   const navigate = useNavigate()
   const { user, role } = useDevRole()
   const location = useLocation()
   const isYoga = role === 'YOGA_TEACHER'
+  const isTeacher = role === 'TEACHER'
+  const isFieldTeacher = isYoga || isTeacher
   const isYogaDashboard = location.pathname.startsWith('/yoga/dashboard')
+  const isTeacherDashboard = location.pathname.startsWith('/teacher/dashboard')
+  const isFieldDashboard = isYogaDashboard || isTeacherDashboard
   const isAdminDashboard = location.pathname.startsWith('/admin/dashboard')
   const profilePath = PROFILE_PATH_BY_ROLE[role]
+  const dashboardPath = DASHBOARD_PATH_BY_ROLE[role]
+  const fieldCentre = isYoga
+    ? { centre: YOGA_CENTRE.centre, block: YOGA_CENTRE.block, greeting: `Namaste, ${user.name.split(' ')[0]}`, tagline: 'Spread peace. Practice with purpose.', emoji: '🙏' }
+    : {
+        centre: CURRENT_TEACHER.centre,
+        block: CURRENT_TEACHER.block,
+        greeting: `Hello, ${user.name.split(' ')[0]}`,
+        tagline: CURRENT_TEACHER.tagline,
+        emoji: '',
+      }
   const initials = user.name
     .split(' ')
     .map((part) => part[0])
     .join('')
     .slice(0, 2)
     .toUpperCase()
-  const firstName = user.name.split(' ')[0]
 
   const handleLogout = () => {
     toast.message('Signed out')
@@ -68,7 +82,7 @@ export function AppHeader({ title, breadcrumbs = [], onMenuClick }: AppHeaderPro
               {initials}
             </AvatarFallback>
           </Avatar>
-          {isYoga ? (
+          {isFieldTeacher ? (
             <ChevronDown className="hidden h-4 w-4 text-muted-foreground sm:block" />
           ) : (
             <span className="hidden text-left md:block">
@@ -112,36 +126,37 @@ export function AppHeader({ title, breadcrumbs = [], onMenuClick }: AppHeaderPro
       <div
         className={cn(
           'flex items-center gap-3 px-4 sm:px-6',
-          isYoga && isYogaDashboard ? 'h-auto items-start py-4' : 'h-16',
+          isFieldDashboard ? 'h-auto items-center py-2.5' : 'h-16',
         )}
       >
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className={cn(
-            'border-border bg-card text-forest hover:bg-muted lg:hidden',
-            isYoga && isYogaDashboard && 'mt-0.5',
-          )}
-          onClick={onMenuClick}
-          aria-label="Open navigation menu"
-        >
-          <Menu className="h-4 w-4" />
-        </Button>
+        {!isFieldTeacher ? (
+          <Link to={dashboardPath} className="min-w-0 flex-1 lg:hidden">
+            <AppLogo />
+          </Link>
+        ) : null}
 
-        <div className="min-w-0 flex-1">
-          {isYoga ? (
+        <div className={cn('min-w-0 flex-1', !isFieldTeacher && 'hidden lg:block')}>
+          {isFieldTeacher ? (
             <div>
-              <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-teal" />
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <MapPin className="h-3 w-3 shrink-0 text-teal" />
                 <span className="truncate">
-                  {YOGA_CENTRE.name} · {YOGA_CENTRE.block}
+                  {fieldCentre.centre} · {fieldCentre.block}
                 </span>
               </p>
-              {isYogaDashboard ? (
-                <h1 className="mt-1 font-serif text-2xl font-semibold tracking-tight text-forest sm:text-3xl">
-                  Namaste, {firstName}
-                </h1>
+              {isFieldDashboard ? (
+                <>
+                  <h1 className="font-serif text-lg font-semibold tracking-tight text-forest sm:text-xl">
+                    {fieldCentre.greeting}
+                    {fieldCentre.emoji ? (
+                      <>
+                        {' '}
+                        <span aria-hidden>{fieldCentre.emoji}</span>
+                      </>
+                    ) : null}
+                  </h1>
+                  <p className="text-xs text-muted-foreground">{fieldCentre.tagline}</p>
+                </>
               ) : (
                 <h1 className="mt-0.5 truncate font-serif text-xl font-semibold text-forest">
                   {title}
@@ -149,7 +164,7 @@ export function AppHeader({ title, breadcrumbs = [], onMenuClick }: AppHeaderPro
               )}
             </div>
           ) : isAdminDashboard ? (
-            <div className="hidden sm:block">
+            <div>
               <p className="truncate text-sm font-medium text-forest">
                 {COMMAND_CENTRE_META.title}
               </p>
@@ -159,7 +174,7 @@ export function AppHeader({ title, breadcrumbs = [], onMenuClick }: AppHeaderPro
               {breadcrumbs.length > 0 ? (
                 <nav
                   aria-label="Breadcrumb"
-                  className="mb-0.5 hidden items-center gap-1 sm:flex"
+                  className="mb-0.5 flex items-center gap-1"
                 >
                   {breadcrumbs.map((item, index) => {
                     const isLast = index === breadcrumbs.length - 1
@@ -200,6 +215,18 @@ export function AppHeader({ title, breadcrumbs = [], onMenuClick }: AppHeaderPro
             </>
           )}
         </div>
+
+        {isFieldDashboard ? (
+          <span className="hidden items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-forest shadow-sm sm:inline-flex">
+            <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
+            {new Date().toLocaleDateString('en-GB', {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })}
+          </span>
+        ) : null}
 
         <Button
           type="button"

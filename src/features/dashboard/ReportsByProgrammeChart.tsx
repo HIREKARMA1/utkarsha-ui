@@ -16,7 +16,7 @@ export function ReportsByProgrammeChart() {
   }))
 
   return (
-    <Card className="h-full rounded-xl border-border/80 shadow-sm">
+    <Card className="h-full rounded-2xl border-border/80 shadow-sm">
       <CardHeader className="pb-3">
         <CardTitle className="text-base font-semibold text-forest">
           Reports by programme

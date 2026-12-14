@@ -15,6 +15,9 @@ import {
   REPORT_STATUSES,
 } from '@/features/daily-reports/mock-data'
 import { FILTER_INPUT, FILTER_TRIGGER } from '@/lib/admin-ui'
+import { cn } from '@/lib/utils'
+
+const COMPACT_TRIGGER = cn(FILTER_TRIGGER, 'w-auto min-w-[8rem] gap-3')
 
 interface DailyReportsToolbarProps {
   search: string
@@ -70,8 +73,7 @@ export function DailyReportsToolbar({
           </Button>
           <Button
             type="button"
-            variant="ghost"
-            className="h-10 rounded-lg text-forest hover:bg-[#E4EFE9]"
+            className="h-10 rounded-lg bg-forest text-forest-foreground hover:bg-forest/90"
             onClick={onSubmitReport}
           >
             <Plus className="h-4 w-4" />
@@ -92,11 +94,11 @@ export function DailyReportsToolbar({
           />
         </div>
 
-        <div className="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="flex flex-wrap items-center gap-3">
           <Select value={programme} onValueChange={onProgrammeChange}>
             <SelectTrigger
               aria-label="Filter by programme"
-              className={FILTER_TRIGGER}
+              className={COMPACT_TRIGGER}
             >
               <SelectValue placeholder="All programmes" />
             </SelectTrigger>
@@ -112,7 +114,7 @@ export function DailyReportsToolbar({
           <Select value={block} onValueChange={onBlockChange}>
             <SelectTrigger
               aria-label="Filter by block"
-              className={FILTER_TRIGGER}
+              className={COMPACT_TRIGGER}
             >
               <SelectValue placeholder="All blocks" />
             </SelectTrigger>
@@ -128,7 +130,7 @@ export function DailyReportsToolbar({
           <Select value={date} onValueChange={onDateChange}>
             <SelectTrigger
               aria-label="Filter by date"
-              className={FILTER_TRIGGER}
+              className={COMPACT_TRIGGER}
             >
               <SelectValue placeholder="Today" />
             </SelectTrigger>
@@ -144,7 +146,7 @@ export function DailyReportsToolbar({
           <Select value={status} onValueChange={onStatusChange}>
             <SelectTrigger
               aria-label="Filter by status"
-              className={FILTER_TRIGGER}
+              className={COMPACT_TRIGGER}
             >
               <SelectValue placeholder="All status" />
             </SelectTrigger>

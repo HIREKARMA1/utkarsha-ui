@@ -41,7 +41,14 @@ export interface AttendanceRecord {
   total: number
   rate: string
   status: 'Submitted' | 'Pending' | 'Late'
+  teacher?: string
+  submittedAt?: string
+  /** Class photo uploaded by the teacher with the attendance */
+  photoUrl?: string
+  photoStatus?: PhotoVerificationStatus
 }
+
+export type PhotoVerificationStatus = 'Pending' | 'Verified' | 'Rejected'
 
 export interface PhotoRecord {
   id: string
@@ -374,6 +381,11 @@ export const MOCK_ATTENDANCE: AttendanceRecord[] = [
     total: 22,
     rate: '91%',
     status: 'Submitted',
+    teacher: 'Rakesh Behera',
+    submittedAt: '08 Mar, 17:12 IST',
+    photoUrl:
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80',
+    photoStatus: 'Pending',
   },
   {
     id: 'a3',
@@ -396,6 +408,11 @@ export const MOCK_ATTENDANCE: AttendanceRecord[] = [
     total: 19,
     rate: '84%',
     status: 'Late',
+    teacher: 'Suresh Jena',
+    submittedAt: '07 Mar, 19:05 IST',
+    photoUrl:
+      'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=900&q=80',
+    photoStatus: 'Pending',
   },
   {
     id: 'a5',
@@ -418,6 +435,11 @@ export const MOCK_ATTENDANCE: AttendanceRecord[] = [
     total: 21,
     rate: '86%',
     status: 'Submitted',
+    teacher: 'Deepak Nayak',
+    submittedAt: '07 Mar, 15:45 IST',
+    photoUrl:
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80',
+    photoStatus: 'Verified',
   },
   {
     id: 'a7',

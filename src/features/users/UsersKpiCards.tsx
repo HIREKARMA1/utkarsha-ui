@@ -25,14 +25,14 @@ const CARD_META: Record<
   teacher: {
     title: 'Teachers',
     hint: 'Tuition centers',
-    tagClass: 'bg-[#E8E4F7] text-[#5B4B8A]',
-    valueClass: 'text-[#5B4B8A]',
+    tagClass: 'bg-[#DDF3E4] text-[#1F6B43]',
+    valueClass: 'text-[#1F6B43]',
   },
   src: {
     title: 'SRC Workers',
     hint: 'Social Resource',
-    tagClass: 'bg-[#F6EBD2] text-[#8A6A2F]',
-    valueClass: 'text-[#8A6A2F]',
+    tagClass: 'bg-[#DDF3E4] text-[#1F6B43]',
+    valueClass: 'text-[#1F6B43]',
   },
 }
 

@@ -4,13 +4,21 @@ import { SectionHero } from '@/components/common/SectionHero'
 
 interface UsersPageHeroProps {
   onAddUser?: () => void
+  title?: string
+  description?: string
+  addLabel?: string
 }
 
-export function UsersPageHero({ onAddUser }: UsersPageHeroProps) {
+export function UsersPageHero({
+  onAddUser,
+  title = 'User Management',
+  description = 'Create, assign and manage every Admin, Yoga Teacher, SRC and Teacher account',
+  addLabel = 'Add user',
+}: UsersPageHeroProps) {
   return (
     <SectionHero
-      title="User Management"
-      description="Create, assign and manage every Admin, Yoga Teacher, SRC and Teacher account"
+      title={title}
+      description={description}
       actions={
         <Button
           type="button"
@@ -18,7 +26,7 @@ export function UsersPageHero({ onAddUser }: UsersPageHeroProps) {
           onClick={onAddUser}
         >
           <Plus className="h-4 w-4" />
-          Add user
+          {addLabel}
         </Button>
       }
     />

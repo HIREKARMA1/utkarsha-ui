@@ -29,6 +29,13 @@ import {
 } from '@/components/ui/select'
 import { MOCK_PHOTOS, type PhotoRecord } from '@/features/sections/mock-data'
 import { BLOCKS, includesQuery } from '@/features/sections/shared'
+import { relativeDayLabel } from '@/features/src-work/dates'
+import { CURRENT_YOGA_TEACHER } from '@/features/yoga/seed-data'
+import {
+  setYogaPhotoStatus,
+  useYogaClasses,
+  useYogaPhotos,
+} from '@/features/yoga/yoga-store'
 import {
   FILTER_INPUT,
   FILTER_TRIGGER,
@@ -42,8 +49,30 @@ const STATUS_PILL: Record<PhotoRecord['status'], string> = {
   Rejected: 'bg-[#FEE2E2] text-[#B91C1C]',
 }
 
+const YOGA_PHOTO_PREFIX = 'yoga:'
+
 export function AdminPhotoVerificationPage() {
-  const [photos, setPhotos] = useState(MOCK_PHOTOS)
+  const yogaPhotos = useYogaPhotos()
+  const yogaClasses = useYogaClasses()
+  const [mockPhotos, setMockPhotos] = useState(() =>
+    MOCK_PHOTOS.filter((p) => p.teacher !== CURRENT_YOGA_TEACHER.name),
+  )
+  const photos = useMemo<PhotoRecord[]>(
+    () => [
+      ...yogaPhotos.map((p) => ({
+        id: `${YOGA_PHOTO_PREFIX}${p.id}`,
+        teacher: CURRENT_YOGA_TEACHER.name,
+        batch: yogaClasses.find((c) => c.id === p.classId)?.name ?? 'Yoga session',
+        block: CURRENT_YOGA_TEACHER.block,
+        capturedAt: `${relativeDayLabel(p.date)}, ${p.uploadedAt}`,
+        status: p.status,
+        note: p.caption || 'Session photo',
+        imageUrl: p.src,
+      })),
+      ...mockPhotos,
+    ],
+    [mockPhotos, yogaClasses, yogaPhotos],
+  )
   const [search, setSearch] = useState('')
   const [block, setBlock] = useState('All blocks')
   const [status, setStatus] = useState('All status')
@@ -101,9 +130,13 @@ export function AdminPhotoVerificationPage() {
   }, [photos])
 
   const updateStatus = (id: string, next: PhotoRecord['status']) => {
-    setPhotos((prev) =>
-      prev.map((photo) => (photo.id === id ? { ...photo, status: next } : photo)),
-    )
+    if (id.startsWith(YOGA_PHOTO_PREFIX)) {
+      setYogaPhotoStatus(id.slice(YOGA_PHOTO_PREFIX.length), next)
+    } else {
+      setMockPhotos((prev) =>
+        prev.map((photo) => (photo.id === id ? { ...photo, status: next } : photo)),
+      )
+    }
     toast.success(
       next === 'Verified'
         ? 'Photo verified'

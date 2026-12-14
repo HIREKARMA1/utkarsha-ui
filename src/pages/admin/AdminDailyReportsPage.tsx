@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { AdminPageFrame } from '@/components/admin/AdminPageFrame'
 import { AdminPanelCard } from '@/components/admin/AdminPanelCard'
@@ -12,11 +13,72 @@ import { DailyReportsTable } from '@/features/daily-reports/DailyReportsTable'
 import { DailyReportsPagination } from '@/features/daily-reports/DailyReportsPagination'
 import { ReportReviewDialog } from '@/features/daily-reports/ReportReviewDialog'
 import { MOCK_DAILY_REPORTS } from '@/features/daily-reports/mock-data'
-import type { DailyReportRow } from '@/features/daily-reports/types'
+import type {
+  DailyReportRow,
+  ReportDateFilter,
+  ReportStatus,
+} from '@/features/daily-reports/types'
+import { daysAgoIso, todayIso } from '@/features/src-work/dates'
+import { CURRENT_TEACHER } from '@/features/teacher/dashboard-data'
+import type { TeacherDailyReport } from '@/features/teacher/types'
+import {
+  reportTotals as teacherReportTotals,
+  useTeacherReports,
+} from '@/features/teacher/teacher-store'
+import { TeacherReportReviewPanel } from '@/features/teacher/TeacherReportReviewPanel'
+import { CURRENT_YOGA_TEACHER } from '@/features/yoga/seed-data'
+import type { YogaDailyReport } from '@/features/yoga/types'
+import { reportTotals, useYogaReports } from '@/features/yoga/yoga-store'
+import { YogaReportReviewPanel } from '@/features/yoga/YogaReportReviewPanel'
 import { useQueryFilter } from '@/hooks/use-query-filter'
 import { downloadCsv } from '@/lib/download-csv'
 
 const PAGE_SIZE = 8
+const YOGA_ROW_PREFIX = 'yoga:'
+const TEACHER_ROW_PREFIX = 'teacher:'
+
+const REVIEW_STATUS: Record<'Submitted' | 'Approved' | 'Returned', ReportStatus> = {
+  Submitted: 'Pending',
+  Approved: 'Approved',
+  Returned: 'Returned',
+}
+
+function dateGroupOf(iso: string): ReportDateFilter {
+  if (iso === todayIso()) return 'Today'
+  if (iso === daysAgoIso(1)) return 'Yesterday'
+  if (iso >= daysAgoIso(6)) return 'This week'
+  return 'This month'
+}
+
+function yogaRow(report: YogaDailyReport): DailyReportRow {
+  return {
+    id: `${YOGA_ROW_PREFIX}${report.id}`,
+    reportId: report.reportId,
+    worker: CURRENT_YOGA_TEACHER.name,
+    programme: 'Yoga',
+    location: CURRENT_YOGA_TEACHER.location,
+    block: CURRENT_YOGA_TEACHER.block,
+    submitted: report.submittedAt,
+    dateGroup: dateGroupOf(report.date),
+    keyFigure: `${reportTotals(report).present} participants`,
+    status: REVIEW_STATUS[report.status],
+  }
+}
+
+function teacherRow(report: TeacherDailyReport): DailyReportRow {
+  return {
+    id: `${TEACHER_ROW_PREFIX}${report.id}`,
+    reportId: report.reportId,
+    worker: CURRENT_TEACHER.name,
+    programme: 'Teacher',
+    location: CURRENT_TEACHER.location,
+    block: CURRENT_TEACHER.block,
+    submitted: report.submittedAt,
+    dateGroup: dateGroupOf(report.date),
+    keyFigure: `${teacherReportTotals(report).present} of ${teacherReportTotals(report).enrolled} present`,
+    status: REVIEW_STATUS[report.status],
+  }
+}
 
 function parseParticipants(keyFigure: string) {
   const match = keyFigure.match(/(\d+)/)
@@ -24,7 +86,29 @@ function parseParticipants(keyFigure: string) {
 }
 
 export function AdminDailyReportsPage() {
-  const [reports, setReports] = useState<DailyReportRow[]>(MOCK_DAILY_REPORTS)
+  const yogaReports = useYogaReports()
+  const teacherReports = useTeacherReports()
+  const [mockReports, setMockReports] = useState<DailyReportRow[]>(() =>
+    MOCK_DAILY_REPORTS.filter(
+      (report) =>
+        report.programme !== 'SRC' &&
+        report.worker !== CURRENT_YOGA_TEACHER.name &&
+        report.worker !== CURRENT_TEACHER.name,
+    ),
+  )
+  const reports = useMemo(
+    () => [
+      ...yogaReports.map(yogaRow),
+      ...teacherReports.map(teacherRow),
+      ...mockReports,
+    ],
+    [mockReports, teacherReports, yogaReports],
+  )
+  const [yogaReviewId, setYogaReviewId] = useState<string | null>(null)
+  const yogaReviewing = yogaReports.find((r) => r.id === yogaReviewId) ?? null
+  const [teacherReviewId, setTeacherReviewId] = useState<string | null>(null)
+  const teacherReviewing =
+    teacherReports.find((r) => r.id === teacherReviewId) ?? null
   const [search, setSearch] = useState('')
   const [programme, setProgramme] = useQueryFilter(
     'programme',
@@ -90,12 +174,21 @@ export function AdminDailyReportsPage() {
   }, [filteredReports, safePage])
 
   function openReport(report: DailyReportRow) {
+    if (report.id.startsWith(YOGA_ROW_PREFIX)) {
+      setYogaReviewId(report.id.slice(YOGA_ROW_PREFIX.length))
+      return
+    }
+    if (report.id.startsWith(TEACHER_ROW_PREFIX)) {
+      setTeacherReviewId(report.id.slice(TEACHER_ROW_PREFIX.length))
+      return
+    }
     setSelectedReport(report)
     setDialogOpen(true)
   }
 
-  const programmeScoped =
-    programme === 'Yoga' || programme === 'Teacher' || programme === 'SRC'
+  const programmeScoped = programme === 'Yoga' || programme === 'Teacher'
+
+  if (programme === 'SRC') return <Navigate to="/admin/src-reports" replace />
 
   return (
     <AdminPageFrame
@@ -191,7 +284,7 @@ export function AdminDailyReportsPage() {
         report={selectedReport}
         onOpenChange={setDialogOpen}
         onApprove={(report) => {
-          setReports((current) =>
+          setMockReports((current) =>
             current.map((item) =>
               item.id === report.id ? { ...item, status: 'Approved' } : item,
             ),
@@ -200,7 +293,7 @@ export function AdminDailyReportsPage() {
           toast.success(`${report.reportId} approved`)
         }}
         onReturn={(report) => {
-          setReports((current) =>
+          setMockReports((current) =>
             current.map((item) =>
               item.id === report.id ? { ...item, status: 'Returned' } : item,
             ),
@@ -208,6 +301,12 @@ export function AdminDailyReportsPage() {
           setDialogOpen(false)
           toast.success(`${report.reportId} returned for correction`)
         }}
+      />
+
+      <YogaReportReviewPanel report={yogaReviewing} onClose={() => setYogaReviewId(null)} />
+      <TeacherReportReviewPanel
+        report={teacherReviewing}
+        onClose={() => setTeacherReviewId(null)}
       />
     </AdminPageFrame>
   )

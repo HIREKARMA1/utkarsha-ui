@@ -94,6 +94,7 @@ export const TEACHER_CLASSES: TeacherClass[] = [
     schedule: 'Mon–Sat · 17:00',
     students: 24,
     venue: 'Aryapalli Tuition Room',
+    block: 'Chilika',
     status: 'Today',
   },
   {
@@ -103,6 +104,7 @@ export const TEACHER_CLASSES: TeacherClass[] = [
     schedule: 'Mon–Fri · 15:30',
     students: 20,
     venue: 'Venkatraipur Centre',
+    block: 'Chilika',
     status: 'Today',
   },
   {
@@ -112,6 +114,7 @@ export const TEACHER_CLASSES: TeacherClass[] = [
     schedule: 'Sat · 10:00',
     students: 18,
     venue: 'School lab',
+    block: 'Tangi',
     status: 'Upcoming',
   },
 ]

@@ -11,6 +11,8 @@ export interface AdminKpiItem {
   accentClass: string
   iconClass: string
   titleClassName?: string
+  valueClassName?: string
+  plainIcon?: boolean
 }
 
 interface AdminKpiCardsProps {
@@ -46,21 +48,30 @@ export function AdminKpiCards({ items, className }: AdminKpiCardsProps) {
                 >
                   {item.title}
                 </p>
-                <p className="font-display text-3xl font-semibold tracking-tight text-forest tabular-nums">
+                <p
+                  className={cn(
+                    'font-display text-3xl font-semibold tracking-tight text-forest tabular-nums',
+                    item.valueClassName,
+                  )}
+                >
                   {item.value}
                 </p>
                 {item.hint ? (
                   <p className="text-xs text-muted-foreground">{item.hint}</p>
                 ) : null}
               </div>
-              <div
-                className={cn(
-                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
-                  item.iconClass,
-                )}
-              >
-                <Icon className="h-5 w-5" />
-              </div>
+              {item.plainIcon ? (
+                <Icon className={cn('h-5 w-5 shrink-0', item.iconClass)} />
+              ) : (
+                <div
+                  className={cn(
+                    'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
+                    item.iconClass,
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
+                </div>
+              )}
             </CardContent>
           </Card>
         )

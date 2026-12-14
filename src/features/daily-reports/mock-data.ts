@@ -187,7 +187,6 @@ export const REPORT_PROGRAMMES = [
   'All programmes',
   'Yoga',
   'Teacher',
-  'SRC',
 ] as const
 
 export const REPORT_BLOCKS = [

@@ -1,251 +1,61 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import {
-  Building2,
-  Eye,
-  EyeOff,
-  GraduationCap,
-  LayoutDashboard,
-  LoaderCircle,
-  Lock,
-  Mail,
-  Sparkles,
-} from 'lucide-react'
-import { toast } from 'sonner'
-import logoUrl from '@/assets/logo.svg'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { APP_NAME, APP_SHORT_DESCRIPTION, APP_SUBTITLE } from '@/constants/branding'
-import { ROLE_LABELS } from '@/constants/roles'
+import { Link } from 'react-router-dom'
+import { BrandHero } from '@/components/login/BrandHero'
+import { LoginForm } from '@/components/login/LoginForm'
+import { Logo } from '@/components/login/Logo'
+import { AUTH_PLACEHOLDER_ROUTES } from '@/constants/theme'
 import { usePageTitle } from '@/hooks/use-page-title'
-import {
-  authenticateDemoLogin,
-  DEMO_ACCOUNTS,
-  loginSchema,
-  type LoginFormValues,
-} from '@/features/auth/login-schema'
-import type { UserRole } from '@/types'
-
-const ROLE_ICON: Record<UserRole, typeof LayoutDashboard> = {
-  ADMIN: LayoutDashboard,
-  YOGA_TEACHER: Sparkles,
-  TEACHER: GraduationCap,
-  SRC: Building2,
-}
 
 export function LoginPage() {
   usePageTitle('Sign in')
-  const navigate = useNavigate()
-  const [showPassword, setShowPassword] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors },
-  } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: '',
-      password: '',
-      remember: true,
-    },
-  })
-
-  const onSubmit = handleSubmit(async (values) => {
-    setSubmitting(true)
-    await new Promise((resolve) => setTimeout(resolve, 400))
-    const result = authenticateDemoLogin(values.email, values.password)
-    setSubmitting(false)
-
-    if (!result.ok) {
-      toast.error(result.message)
-      return
-    }
-
-    toast.success(`Welcome back · ${ROLE_LABELS[result.role]}`)
-    navigate(result.path, { replace: true })
-  })
-
-  const fillDemo = (email: string, password: string) => {
-    setValue('email', email, { shouldValidate: true })
-    setValue('password', password, { shouldValidate: true })
-  }
+  const year = new Date().getFullYear()
 
   return (
-    <div className="fixed inset-0 overflow-auto bg-background">
-      <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col justify-center gap-10 px-4 py-10 lg:flex-row lg:items-center lg:gap-16 lg:px-8">
-        {/* Brand */}
-        <section className="max-w-md space-y-5">
-          <div className="flex items-center gap-3">
-            <img
-              src={logoUrl}
-              alt={`${APP_NAME} logo`}
-              className="h-12 w-12 rounded-lg"
-            />
-            <div>
-              <p className="text-sm font-semibold tracking-[0.16em] text-forest uppercase">
-                {APP_NAME}
-              </p>
-              <p className="text-sm text-muted-foreground">Empowering Communities</p>
+    <div className="h-dvh overflow-hidden bg-[var(--page-bg)] font-sans text-[var(--ink)]">
+      <div className="mx-auto grid h-full w-full grid-cols-1 overflow-hidden max-[860px]:grid-rows-[auto_minmax(0,1fr)] min-[861px]:grid-cols-[1.05fr_1fr]">
+        <BrandHero />
+
+        <main
+          aria-label="Sign in"
+          className="flex min-h-0 flex-col items-center justify-center gap-3 overflow-hidden px-4 py-4 max-[860px]:px-3 max-[860px]:py-3 min-[861px]:gap-4 min-[861px]:px-8 min-[861px]:py-6"
+        >
+          <div className="flex w-full max-w-[420px] min-h-0 flex-col rounded-2xl border border-[var(--border)] bg-[var(--card)] px-5 py-5 shadow-[0_12px_32px_rgba(18,38,28,0.08)] max-[860px]:px-4 max-[860px]:py-4 min-[861px]:px-8 min-[861px]:py-6">
+            <div className="mb-3 flex flex-col items-start gap-2 min-[861px]:mb-4">
+              <Logo size="sm" className="min-[861px]:hidden" />
+              <span className="inline-block rounded-full bg-[var(--gold-soft)] px-3 py-[4px] text-[11px] font-semibold tracking-[0.04em] text-[var(--forest)] min-[861px]:text-[12px]">
+                Welcome back
+              </span>
             </div>
-          </div>
 
-          <div className="space-y-3">
-            <h1 className="font-serif text-3xl font-semibold tracking-tight text-forest sm:text-4xl">
-              {APP_SUBTITLE}
-            </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {APP_SHORT_DESCRIPTION}
-            </p>
-          </div>
-
-          <p className="text-sm text-muted-foreground">
-            Sign in to manage programs, attendance, reports, and field
-            activities for Gopalpur Constituency.
-          </p>
-        </section>
-
-        {/* Form */}
-        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-          <div className="mb-6">
-            <h2 className="text-2xl font-semibold tracking-tight text-forest">
-              Sign in
+            <h2 className="mb-1 font-serif text-[26px] leading-[1.15] font-semibold text-[var(--forest)] min-[861px]:text-[30px]">
+              Sign in to Utkarsha
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Enter your credentials to access your workspace.
+            <p className="mb-4 text-[13px] leading-[1.45] text-[var(--muted-text)] min-[861px]:mb-5 min-[861px]:text-[14px]">
+              Enter your credentials to continue to your programs, batches and
+              reports.
+            </p>
+
+            <LoginForm compact />
+
+            <p className="mt-4 border-t border-[var(--border)] pt-3 text-[12px] leading-[1.45] text-[var(--muted-text)] min-[861px]:mt-5 min-[861px]:pt-4 min-[861px]:text-[13px]">
+              New to Utkarsha? Accounts are set up by your{' '}
+              <span className="font-semibold text-[var(--forest)]">
+                Administrator
+              </span>
+              .{' '}
+              <Link
+                to={AUTH_PLACEHOLDER_ROUTES.requestAccess}
+                className="font-medium text-[var(--teal)] no-underline transition-colors duration-150 ease-out hover:text-[var(--forest)] hover:underline focus-visible:rounded focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
+              >
+                Request access
+              </Link>
             </p>
           </div>
 
-          <form className="space-y-4" onSubmit={onSubmit} noValidate>
-            <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-forest">
-                Email
-              </Label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="username"
-                  placeholder="you@example.gov.in"
-                  className="h-11 rounded-lg bg-white pl-9"
-                  aria-invalid={Boolean(errors.email)}
-                  {...register('email')}
-                />
-              </div>
-              {errors.email?.message ? (
-                <p className="text-xs text-destructive">{errors.email.message}</p>
-              ) : null}
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="password" className="text-forest">
-                  Password
-                </Label>
-                <button
-                  type="button"
-                  className="text-xs font-medium text-teal hover:underline"
-                  onClick={() =>
-                    toast.message('Password reset will connect with auth API')
-                  }
-                >
-                  Forgot password?
-                </button>
-              </div>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  className="h-11 rounded-lg bg-white pr-10 pl-9"
-                  aria-invalid={Boolean(errors.password)}
-                  {...register('password')}
-                />
-                <button
-                  type="button"
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-forest"
-                  onClick={() => setShowPassword((value) => !value)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-              {errors.password?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.password.message}
-                </p>
-              ) : null}
-            </div>
-
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
-              <input
-                type="checkbox"
-                className="size-3.5 rounded border-border accent-forest"
-                {...register('remember')}
-              />
-              Keep me signed in
-            </label>
-
-            <Button
-              type="submit"
-              className="h-11 w-full rounded-lg text-sm font-semibold"
-              disabled={submitting}
-            >
-              {submitting ? (
-                <>
-                  <LoaderCircle className="h-4 w-4 animate-spin" />
-                  Signing in…
-                </>
-              ) : (
-                'Sign in'
-              )}
-            </Button>
-          </form>
-
-          <div className="mt-6 space-y-3">
-            <p className="text-center text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Demo accounts
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {DEMO_ACCOUNTS.map((account) => {
-                const Icon = ROLE_ICON[account.role]
-                return (
-                  <button
-                    key={account.email}
-                    type="button"
-                    onClick={() => {
-                      fillDemo(account.email, account.password)
-                      toast.message(`Filled ${account.label} credentials`)
-                    }}
-                    className="rounded-lg border border-border bg-muted/60 px-3 py-2.5 text-left transition-colors hover:border-gold/60 hover:bg-accent"
-                  >
-                    <div className="mb-1 flex items-center gap-1.5">
-                      <Icon className="h-3.5 w-3.5 text-teal" />
-                      <span className="truncate text-xs font-semibold text-forest">
-                        {account.label}
-                      </span>
-                    </div>
-                    <p className="text-[10px] leading-snug text-muted-foreground">
-                      {account.hint}
-                    </p>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </div>
+          <p className="shrink-0 text-center text-[11px] text-[var(--muted-text)] min-[861px]:text-[12px]">
+            © {year} Utkarsha · Community Development &amp; Program Management
+            System
+          </p>
+        </main>
       </div>
     </div>
   )

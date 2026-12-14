@@ -20,6 +20,8 @@ export function DailyReportsKpiCards({ items }: DailyReportsKpiCardsProps) {
   return <AdminKpiCards items={items} />
 }
 
+const KPI_TITLE = 'text-xs font-semibold tracking-wide uppercase'
+
 export function buildReportKpis(input: {
   total: number
   approved: number
@@ -39,7 +41,10 @@ export function buildReportKpis(input: {
           : `All ${input.total} submitted today`,
       icon: FileText,
       accentClass: 'border-t-forest',
-      iconClass: 'bg-[#E4EFE9] text-forest',
+      iconClass: 'text-forest',
+      titleClassName: KPI_TITLE,
+      valueClassName: 'text-forest',
+      plainIcon: true,
     },
     {
       id: 'approved',
@@ -47,20 +52,23 @@ export function buildReportKpis(input: {
       value: String(input.approved),
       hint: 'Verified successfully',
       icon: CheckCircle2,
-      accentClass: 'border-t-[#1F6B43]',
-      iconClass: 'bg-[#DDF3E4] text-[#1F6B43]',
+      accentClass: 'border-t-[#5FB98A]',
+      iconClass: 'text-[#1F6B43]',
+      titleClassName: KPI_TITLE,
+      valueClassName: 'text-[#1F6B43]',
+      plainIcon: true,
     },
     {
       id: 'returned',
       title: 'Returned / Needs Review',
       value: String(input.returned + input.pending),
-      hint:
-        input.pending > 0
-          ? `${input.pending} pending · ${input.returned} returned`
-          : 'Awaiting revision',
+      hint: `${input.pending} pending · ${input.returned} returned`,
       icon: AlertTriangle,
-      accentClass: 'border-t-[#DC2626]',
-      iconClass: 'bg-[#FEE2E2] text-[#DC2626]',
+      accentClass: 'border-t-[#F08A8A]',
+      iconClass: 'text-[#DC2626]',
+      titleClassName: KPI_TITLE,
+      valueClassName: 'text-[#DC2626]',
+      plainIcon: true,
     },
     {
       id: 'participants',
@@ -73,7 +81,10 @@ export function buildReportKpis(input: {
           : `Across all ${input.total} sessions`,
       icon: Users,
       accentClass: 'border-t-gold',
-      iconClass: 'bg-[#F6EBD2] text-[#8A6A2F]',
+      iconClass: 'text-[#B8893A]',
+      titleClassName: KPI_TITLE,
+      valueClassName: 'text-[#B8893A]',
+      plainIcon: true,
     },
   ]
 }

@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import {
@@ -22,15 +23,15 @@ const STATUS_VARIANT: Record<ManagedUser['status'], StatusVariant> = {
 const ROLE_PILL: Record<ManagedUserRole, string> = {
   Admin: 'bg-[#E8EFE9] text-forest',
   'Yoga Teacher': 'bg-[#DDF3E4] text-[#1F6B43]',
-  Teacher: 'bg-[#E8E4F7] text-[#5B4B8A]',
-  SRC: 'bg-[#F6EBD2] text-[#8A6A2F]',
+  Teacher: 'bg-[#DDF3E4] text-[#1F6B43]',
+  SRC: 'bg-[#DDF3E4] text-[#1F6B43]',
 }
 
 const AVATAR_TONE: Record<ManagedUserRole, string> = {
   Admin: 'bg-forest text-white',
   'Yoga Teacher': 'bg-[#1F6B43] text-white',
-  Teacher: 'bg-[#5B4B8A] text-white',
-  SRC: 'bg-[#C9A45A] text-white',
+  Teacher: 'bg-[#1F6B43] text-white',
+  SRC: 'bg-[#1F6B43] text-white',
 }
 
 function initials(name: string) {
@@ -48,12 +49,14 @@ interface UsersTableProps {
   users: ManagedUser[]
   onEdit?: (user: ManagedUser) => void
   onResendInvite?: (user: ManagedUser) => void
+  onDelete?: (user: ManagedUser) => void
 }
 
 export function UsersTable({
   users,
   onEdit,
   onResendInvite,
+  onDelete,
 }: UsersTableProps) {
   if (users.length === 0) {
     return (
@@ -78,12 +81,12 @@ export function UsersTable({
               Role
             </TableHead>
             <TableHead className="bg-muted/40 font-semibold text-muted-foreground">
-              Block · Gram Panchayat
+              Block<span className="hidden sm:inline"> · Gram Panchayat</span>
             </TableHead>
-            <TableHead className="bg-muted/40 font-semibold text-muted-foreground">
+            <TableHead className="hidden bg-muted/40 font-semibold text-muted-foreground md:table-cell">
               Phone
             </TableHead>
-            <TableHead className="bg-muted/40 font-semibold text-muted-foreground">
+            <TableHead className="hidden bg-muted/40 font-semibold text-muted-foreground lg:table-cell">
               Last report
             </TableHead>
             <TableHead className="bg-muted/40 font-semibold text-muted-foreground">
@@ -109,7 +112,17 @@ export function UsersTable({
                       {initials(user.name)}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="font-semibold text-foreground">{user.name}</span>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-foreground">{user.name}</p>
+                    {user.email ? (
+                      <p className="truncate text-xs text-muted-foreground">
+                        {user.email}
+                      </p>
+                    ) : null}
+                    <p className="text-xs tabular-nums text-muted-foreground md:hidden">
+                      {user.phone}
+                    </p>
+                  </div>
                 </div>
               </TableCell>
               <TableCell>
@@ -124,15 +137,15 @@ export function UsersTable({
               </TableCell>
               <TableCell>
                 <span className="text-foreground">{user.block}</span>
-                <span className="text-muted-foreground">
+                <span className="hidden text-muted-foreground sm:inline">
                   {' '}
                   · {user.gramPanchayat}
                 </span>
               </TableCell>
-              <TableCell className="tabular-nums text-muted-foreground">
+              <TableCell className="hidden tabular-nums text-muted-foreground md:table-cell">
                 {user.phone}
               </TableCell>
-              <TableCell className="text-muted-foreground">
+              <TableCell className="hidden text-muted-foreground lg:table-cell">
                 {user.lastReport}
               </TableCell>
               <TableCell>
@@ -143,23 +156,36 @@ export function UsersTable({
                 />
               </TableCell>
               <TableCell className="text-right">
-                {user.status === 'Invited' ? (
-                  <button
-                    type="button"
-                    className="text-sm font-medium text-teal hover:underline"
-                    onClick={() => onResendInvite?.(user)}
-                  >
-                    Resend invite
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="text-sm font-medium text-teal hover:underline"
-                    onClick={() => onEdit?.(user)}
-                  >
-                    Edit
-                  </button>
-                )}
+                <div className="flex items-center justify-end gap-3">
+                  {user.status === 'Invited' ? (
+                    <button
+                      type="button"
+                      className="text-sm font-medium text-teal hover:underline"
+                      onClick={() => onResendInvite?.(user)}
+                    >
+                      Resend invite
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="text-sm font-medium text-teal hover:underline"
+                      onClick={() => onEdit?.(user)}
+                    >
+                      Edit
+                    </button>
+                  )}
+                  {onDelete ? (
+                    <button
+                      type="button"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[#B91C1C] transition-colors hover:bg-[#FEE2E2]"
+                      aria-label={`Delete ${user.name}`}
+                      title="Delete"
+                      onClick={() => onDelete(user)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  ) : null}
+                </div>
               </TableCell>
             </TableRow>
           ))}

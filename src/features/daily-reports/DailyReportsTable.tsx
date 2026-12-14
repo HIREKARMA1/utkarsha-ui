@@ -13,7 +13,7 @@ import {
 import type { DailyReportRow } from '@/features/daily-reports/types'
 import {
   personInitials,
-  PROGRAMME_AVATAR,
+  PROGRAMME_AVATAR_SOFT,
   PROGRAMME_PILL,
 } from '@/lib/admin-ui'
 import { cn } from '@/lib/utils'
@@ -97,18 +97,18 @@ export function DailyReportsTable({
                   </span>
                 </TableCell>
                 <TableCell>
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-9 w-9">
+                  <div className="flex items-center gap-2.5">
+                    <Avatar className="h-7 w-7">
                       <AvatarFallback
                         className={cn(
-                          'text-xs font-semibold',
-                          PROGRAMME_AVATAR[report.programme],
+                          'text-[10px] font-semibold',
+                          PROGRAMME_AVATAR_SOFT[report.programme],
                         )}
                       >
                         {personInitials(report.worker)}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="font-semibold text-foreground">
+                    <span className="font-medium text-forest">
                       {report.worker}
                     </span>
                   </div>
@@ -123,16 +123,16 @@ export function DailyReportsTable({
                     {report.programme}
                   </span>
                 </TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell className="text-foreground">
                   {report.location}
                 </TableCell>
-                <TableCell className="tabular-nums text-muted-foreground">
+                <TableCell className="tabular-nums text-foreground">
                   {report.submitted}
                 </TableCell>
                 <TableCell>
-                  <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5 text-foreground">
                     {showPhoto ? (
-                      <Camera className="h-3.5 w-3.5 text-teal" />
+                      <Camera className="h-4 w-4 text-muted-foreground" />
                     ) : null}
                     {report.keyFigure}
                   </span>
@@ -160,7 +160,8 @@ export function DailyReportsTable({
                     <Button
                       type="button"
                       size="sm"
-                      className="h-8 rounded-lg bg-gold px-3 text-gold-foreground hover:bg-gold/90"
+                      variant="outline"
+                      className="h-8 rounded-lg border-gold bg-card px-3 text-[#8A6A2F] hover:bg-[#FBF3E2] hover:text-[#8A6A2F]"
                       onClick={() => onReview?.(report)}
                     >
                       Review

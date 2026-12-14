@@ -5,6 +5,7 @@ import {
   Download,
   Plus,
   Search,
+  Trash2,
   UserX,
   Users,
 } from 'lucide-react'
@@ -13,6 +14,7 @@ import { AdminKpiCards } from '@/components/admin/AdminKpiCards'
 import { AdminPageFrame } from '@/components/admin/AdminPageFrame'
 import { AdminPanelCard } from '@/components/admin/AdminPanelCard'
 import { SectionHero } from '@/components/common/SectionHero'
+import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ModulePagination } from '@/components/common/ModulePagination'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -35,7 +37,8 @@ import {
 } from '@/components/ui/table'
 import { downloadCsv } from '@/lib/download-csv'
 import { StudentDetailDialog } from '@/features/sections/StudentDetailDialog'
-import { MOCK_STUDENTS, type StudentRecord } from '@/features/sections/mock-data'
+import type { StudentRecord } from '@/features/sections/mock-data'
+import { deleteStudent, useStudents } from '@/features/sections/roster-store'
 import {
   BLOCKS,
   PROGRAMMES,
@@ -89,7 +92,10 @@ function descriptionForProgramme(programme: string) {
 }
 
 export function AdminStudentsPage() {
-  const [students] = useState(MOCK_STUDENTS)
+  const students = useStudents()
+  const [deletingStudent, setDeletingStudent] = useState<StudentRecord | null>(
+    null,
+  )
   const [search, setSearch] = useState('')
   const [programme, setProgramme] = useQueryFilter(
     'programme',
@@ -332,10 +338,10 @@ export function AdminStudentsPage() {
                     <TableHead className="bg-muted/40 font-semibold text-muted-foreground">
                       Programme
                     </TableHead>
-                    <TableHead className="bg-muted/40 font-semibold text-muted-foreground">
+                    <TableHead className="hidden bg-muted/40 font-semibold text-muted-foreground md:table-cell">
                       Block · Batch
                     </TableHead>
-                    <TableHead className="bg-muted/40 font-semibold text-muted-foreground">
+                    <TableHead className="hidden bg-muted/40 font-semibold text-muted-foreground lg:table-cell">
                       Age
                     </TableHead>
                     <TableHead className="min-w-[9rem] bg-muted/40 font-semibold text-muted-foreground">
@@ -366,9 +372,12 @@ export function AdminStudentsPage() {
                                 {personInitials(row.name)}
                               </AvatarFallback>
                             </Avatar>
-                            <span className="font-semibold text-forest">
-                              {row.name}
-                            </span>
+                            <div className="min-w-0">
+                              <p className="font-semibold text-forest">{row.name}</p>
+                              <p className="text-xs text-muted-foreground md:hidden">
+                                {row.block} · {row.batch}
+                              </p>
+                            </div>
                           </div>
                         </TableCell>
                         <TableCell>
@@ -381,14 +390,14 @@ export function AdminStudentsPage() {
                             {row.programme}
                           </span>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden md:table-cell">
                           <span className="text-foreground">{row.block}</span>
                           <span className="text-muted-foreground">
                             {' '}
                             · {row.batch}
                           </span>
                         </TableCell>
-                        <TableCell className="tabular-nums text-muted-foreground">
+                        <TableCell className="hidden tabular-nums text-muted-foreground lg:table-cell">
                           {row.age} yrs
                         </TableCell>
                         <TableCell>
@@ -421,15 +430,26 @@ export function AdminStudentsPage() {
                           </span>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="h-8 rounded-lg border-border bg-card px-3 text-forest hover:bg-muted"
-                            onClick={() => openStudent(row)}
-                          >
-                            View
-                          </Button>
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              className="h-8 rounded-lg border-border bg-card px-3 text-forest hover:bg-muted"
+                              onClick={() => openStudent(row)}
+                            >
+                              View
+                            </Button>
+                            <button
+                              type="button"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#B91C1C] transition-colors hover:bg-[#FEE2E2]"
+                              aria-label={`Delete ${row.name}`}
+                              title="Delete"
+                              onClick={() => setDeletingStudent(row)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     )
@@ -451,6 +471,25 @@ export function AdminStudentsPage() {
         open={detailOpen}
         student={selectedStudent}
         onOpenChange={setDetailOpen}
+      />
+
+      <ConfirmDeleteDialog
+        open={deletingStudent !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeletingStudent(null)
+        }}
+        title="Delete student?"
+        description={
+          deletingStudent
+            ? `${deletingStudent.name} (${deletingStudent.programme} · ${deletingStudent.batch}) will be removed from the roster. This cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete student"
+        onConfirm={() => {
+          if (!deletingStudent) return
+          deleteStudent(deletingStudent.id)
+          toast.success(`${deletingStudent.name} deleted`)
+        }}
       />
     </AdminPageFrame>
   )

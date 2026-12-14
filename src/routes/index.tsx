@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { DashboardLayout } from '@/layouts/DashboardLayout'
 import { LoginPage } from '@/pages/LoginPage'
+import { AuthPlaceholderPage } from '@/pages/AuthPlaceholderPage'
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
 import { AdminUsersPage } from '@/pages/admin/AdminUsersPage'
 import { AdminLocationsPage } from '@/pages/admin/AdminLocationsPage'
@@ -12,6 +13,7 @@ import { AdminAttendancePage } from '@/pages/admin/AdminAttendancePage'
 import { AdminPhotoVerificationPage } from '@/pages/admin/AdminPhotoVerificationPage'
 import { AdminAnalyticsPage } from '@/pages/admin/AdminAnalyticsPage'
 import { AdminSrcApplicationsPage } from '@/pages/admin/AdminSrcApplicationsPage'
+import { AdminSrcReportsPage } from '@/pages/admin/AdminSrcReportsPage'
 import { YogaDashboardPage } from '@/pages/yoga/YogaDashboardPage'
 import { YogaClassesPage } from '@/pages/yoga/YogaClassesPage'
 import { YogaStudentsPage } from '@/pages/yoga/YogaStudentsPage'
@@ -42,6 +44,8 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<AuthPlaceholderPage />} />
+      <Route path="/request-access" element={<AuthPlaceholderPage />} />
       <Route path="/" element={<DashboardLayout />}>
         <Route index element={<RoleHomeRedirect />} />
 
@@ -56,6 +60,7 @@ export function AppRoutes() {
           path="admin/src-applications"
           element={<AdminSrcApplicationsPage />}
         />
+        <Route path="admin/src-reports" element={<AdminSrcReportsPage />} />
         <Route path="admin/daily-reports" element={<AdminDailyReportsPage />} />
         <Route
           path="admin/photo-verification"

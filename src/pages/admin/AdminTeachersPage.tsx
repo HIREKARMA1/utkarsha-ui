@@ -4,6 +4,7 @@ import {
   GraduationCap,
   Plus,
   Search,
+  Trash2,
   UserMinus,
   Users,
 } from 'lucide-react'
@@ -12,6 +13,7 @@ import { AdminKpiCards } from '@/components/admin/AdminKpiCards'
 import { AdminPageFrame } from '@/components/admin/AdminPageFrame'
 import { AdminPanelCard } from '@/components/admin/AdminPanelCard'
 import { SectionHero } from '@/components/common/SectionHero'
+import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ModulePagination } from '@/components/common/ModulePagination'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -33,7 +35,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { TeacherDetailDialog } from '@/features/sections/TeacherDetailDialog'
-import { MOCK_TEACHERS, type TeacherRecord } from '@/features/sections/mock-data'
+import type { TeacherRecord } from '@/features/sections/mock-data'
+import { deleteTeacher, useTeachers } from '@/features/sections/roster-store'
 import { BLOCKS, includesQuery, paginate } from '@/features/sections/shared'
 import { useQueryFilter } from '@/hooks/use-query-filter'
 import {
@@ -52,13 +55,13 @@ const PAGE_SIZE = 6
 const STATUS_PILL: Record<TeacherRecord['status'], string> = {
   Active: 'bg-[#DDF3E4] text-[#1F6B43]',
   'On leave': 'bg-[#FEF3C7] text-[#92400E]',
-  Inactive: 'bg-[#EDE9FE] text-[#5B21B6]',
+  Inactive: 'bg-muted text-muted-foreground',
 }
 
 const STATUS_DOT: Record<TeacherRecord['status'], string> = {
   Active: 'bg-[#1F6B43]',
   'On leave': 'bg-[#D97706]',
-  Inactive: 'bg-[#7C3AED]',
+  Inactive: 'bg-muted-foreground',
 }
 
 function titleForType(type: string) {
@@ -78,7 +81,10 @@ function descriptionForType(type: string) {
 }
 
 export function AdminTeachersPage() {
-  const [teachers] = useState(MOCK_TEACHERS)
+  const teachers = useTeachers()
+  const [deletingTeacher, setDeletingTeacher] = useState<TeacherRecord | null>(
+    null,
+  )
   const [search, setSearch] = useState('')
   const [type, setType] = useQueryFilter('type', 'All types')
   const [block, setBlock] = useState('All blocks')
@@ -154,8 +160,8 @@ export function AdminTeachersPage() {
           value: String(inactive),
           hint: 'Not currently teaching',
           icon: GraduationCap,
-          accentClass: 'border-t-[#5B4B8A]',
-          iconClass: 'bg-[#E8E4F7] text-[#5B4B8A]',
+          accentClass: 'border-t-muted-foreground/40',
+          iconClass: 'bg-muted text-muted-foreground',
         },
       ]
     }
@@ -187,8 +193,8 @@ export function AdminTeachersPage() {
         value: String(tuition),
         hint: 'Tuition educators',
         icon: GraduationCap,
-        accentClass: 'border-t-[#5B4B8A]',
-        iconClass: 'bg-[#E8E4F7] text-[#5B4B8A]',
+        accentClass: 'border-t-[#1F6B43]',
+        iconClass: 'bg-[#DDF3E4] text-[#1F6B43]',
       },
       {
         id: 'leave',
@@ -335,13 +341,13 @@ export function AdminTeachersPage() {
                     <TableHead className="bg-muted/40 font-semibold text-muted-foreground">
                       Type
                     </TableHead>
-                    <TableHead className="bg-muted/40 font-semibold text-muted-foreground">
+                    <TableHead className="hidden bg-muted/40 font-semibold text-muted-foreground md:table-cell">
                       Block
                     </TableHead>
-                    <TableHead className="bg-muted/40 font-semibold text-muted-foreground">
+                    <TableHead className="hidden bg-muted/40 font-semibold text-muted-foreground lg:table-cell">
                       Batches
                     </TableHead>
-                    <TableHead className="bg-muted/40 font-semibold text-muted-foreground">
+                    <TableHead className="hidden bg-muted/40 font-semibold text-muted-foreground lg:table-cell">
                       Students
                     </TableHead>
                     <TableHead className="min-w-[9rem] bg-muted/40 font-semibold text-muted-foreground">
@@ -372,9 +378,13 @@ export function AdminTeachersPage() {
                                 {personInitials(row.name)}
                               </AvatarFallback>
                             </Avatar>
-                            <span className="font-semibold text-forest">
-                              {row.name}
-                            </span>
+                            <div className="min-w-0">
+                              <p className="font-semibold text-forest">{row.name}</p>
+                              <p className="text-xs text-muted-foreground lg:hidden">
+                                <span className="md:hidden">{row.block} · </span>
+                                {row.batches} batches · {row.students} students
+                              </p>
+                            </div>
                           </div>
                         </TableCell>
                         <TableCell>
@@ -387,13 +397,13 @@ export function AdminTeachersPage() {
                             {row.type}
                           </span>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">
+                        <TableCell className="hidden text-muted-foreground md:table-cell">
                           {row.block}
                         </TableCell>
-                        <TableCell className="tabular-nums text-muted-foreground">
+                        <TableCell className="hidden tabular-nums text-muted-foreground lg:table-cell">
                           {row.batches}
                         </TableCell>
-                        <TableCell className="tabular-nums text-muted-foreground">
+                        <TableCell className="hidden tabular-nums text-muted-foreground lg:table-cell">
                           {row.students}
                         </TableCell>
                         <TableCell>
@@ -426,15 +436,26 @@ export function AdminTeachersPage() {
                           </span>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="h-8 rounded-lg border-border bg-card px-3 text-forest hover:bg-muted"
-                            onClick={() => openTeacher(row)}
-                          >
-                            View
-                          </Button>
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              className="h-8 rounded-lg border-border bg-card px-3 text-forest hover:bg-muted"
+                              onClick={() => openTeacher(row)}
+                            >
+                              View
+                            </Button>
+                            <button
+                              type="button"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#B91C1C] transition-colors hover:bg-[#FEE2E2]"
+                              aria-label={`Delete ${row.name}`}
+                              title="Delete"
+                              onClick={() => setDeletingTeacher(row)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     )
@@ -456,6 +477,25 @@ export function AdminTeachersPage() {
         open={detailOpen}
         teacher={selectedTeacher}
         onOpenChange={setDetailOpen}
+      />
+
+      <ConfirmDeleteDialog
+        open={deletingTeacher !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeletingTeacher(null)
+        }}
+        title="Delete teacher?"
+        description={
+          deletingTeacher
+            ? `${deletingTeacher.name} (${deletingTeacher.type} · ${deletingTeacher.block}) will be removed. Their ${deletingTeacher.batches} batch(es) will need a new teacher. This cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete teacher"
+        onConfirm={() => {
+          if (!deletingTeacher) return
+          deleteTeacher(deletingTeacher.id)
+          toast.success(`${deletingTeacher.name} deleted`)
+        }}
       />
     </AdminPageFrame>
   )

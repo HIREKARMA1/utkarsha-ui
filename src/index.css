@@ -50,47 +50,57 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-sans: "Source Sans 3", "Segoe UI", "Noto Sans", sans-serif;
-  --font-display: "IBM Plex Sans", "Source Sans 3", "Segoe UI", sans-serif;
-  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, "Segoe UI", "Noto Sans", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
 }
 
 :root {
   --radius: 0.75rem;
 
-  /*
-   * Constituency Command Centre theme:
-   * chrome #1B392B, accent gold #E6C17A, surface #F5F6F4
-   */
-  --background: #f5f6f4;
-  --foreground: #1b392b;
+  /* UTKARSHA design tokens */
+  --forest: #1b392b;
+  --forest-muted: #2a4a3a;
+  --forest-deep: #12261c;
+  --gold: #e6c17a;
+  --gold-deep: #c9a45a;
+  --gold-soft: #f6ebd2;
+  --page-bg: #f5f6f4;
   --card: #ffffff;
-  --card-foreground: #1b392b;
-  --popover: #ffffff;
-  --popover-foreground: #1b392b;
+  --border: #e2e8e4;
+  --ink: #1b392b;
+  --muted-text: #64756c;
+  --teal: #2f6f5e;
+  --teal-soft: #e4efe9;
+  --hero-text-secondary: #cfddd4;
+  --input-border: #a9bab0;
+  --danger: #dc2626;
+  --success: #15803d;
 
-  --primary: #1b392b;
+  --background: var(--page-bg);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+
+  --primary: var(--forest);
   --primary-foreground: #ffffff;
 
-  --secondary: #e8efe9;
-  --secondary-foreground: #1b392b;
+  --secondary: var(--teal-soft);
+  --secondary-foreground: var(--forest);
   --muted: #eef2ef;
-  --muted-foreground: #64756c;
-  --accent: #f6ebd2;
-  --accent-foreground: #1b392b;
-  --destructive: #dc2626;
-  --border: #e2e8e4;
-  --input: #e2e8e4;
-  --ring: #e6c17a;
+  --muted-foreground: var(--muted-text);
+  --accent: var(--gold-soft);
+  --accent-foreground: var(--forest);
+  --destructive: var(--danger);
+  --input: var(--input-border);
+  --ring: var(--gold);
 
-  --forest: #1b392b;
-  --forest-foreground: #f8faf8;
-  --teal: #2f6f5e;
+  --forest-foreground: #f5f6f4;
   --teal-foreground: #ffffff;
-  --mint: #e6c17a;
-  --mint-foreground: #1b392b;
-  --gold: #e6c17a;
-  --gold-foreground: #1b392b;
+  --mint: var(--gold);
+  --mint-foreground: var(--forest);
+  --gold-foreground: var(--forest);
   --navy: #1b392b;
   --navy-foreground: #f8faf8;
   --saffron: #d97706;

@@ -75,19 +75,19 @@ export const ADMIN_NAV: NavItem[] = [
     icon: 'Building2',
     children: [
       {
+        title: 'SRC Members',
+        href: '/admin/users?section=src',
+        icon: 'Users',
+      },
+      {
         title: 'SRC Daily Report',
-        href: '/admin/daily-reports?programme=SRC',
+        href: '/admin/src-reports',
         icon: 'FileText',
       },
       {
         title: 'SRC Applications',
         href: '/admin/src-applications',
         icon: 'Building2',
-      },
-      {
-        title: 'SRC Students',
-        href: '/admin/students?programme=SRC',
-        icon: 'UserRound',
       },
     ],
   },
@@ -99,9 +99,10 @@ export const YOGA_TEACHER_NAV: NavItem[] = [
   { title: 'Dashboard', href: '/yoga/dashboard', icon: 'LayoutDashboard' },
   { title: 'My Classes', href: '/yoga/classes', icon: 'Layers' },
   { title: 'Students', href: '/yoga/students', icon: 'UserRound' },
-  { title: 'Reports', href: '/yoga/reports', icon: 'FileText' },
+  { title: 'Daily Report', href: '/yoga/reports', icon: 'FileText' },
   { title: 'Photos', href: '/yoga/photos', icon: 'Image' },
-  { title: 'History', href: '/yoga/history', icon: 'History' },
+  { title: 'My Reports', href: '/yoga/history', icon: 'History' },
+  { title: 'My Profile', href: '/yoga/profile', icon: 'CircleUser' },
 ]
 
 /** Teacher: classes + student records → EOD report + photo for admin */
@@ -118,10 +119,10 @@ export const TEACHER_NAV: NavItem[] = [
 /** SRC: schemes + applicants today → daily update for admin review */
 export const SRC_NAV: NavItem[] = [
   { title: 'Dashboard', href: '/src/dashboard', icon: 'LayoutDashboard' },
-  { title: "Today's Schemes", href: '/src/schemes', icon: 'ClipboardList' },
   { title: 'Applicants', href: '/src/applicants', icon: 'UserRound' },
-  { title: 'Daily Update', href: '/src/daily-update', icon: 'FileText' },
-  { title: 'My Updates', href: '/src/updates', icon: 'ClipboardCheck' },
+  { title: 'Schemes', href: '/src/schemes', icon: 'ClipboardList' },
+  { title: 'End-of-Day Report', href: '/src/daily-update', icon: 'FileText' },
+  { title: 'My Reports', href: '/src/updates', icon: 'ClipboardCheck' },
   { title: 'My Profile', href: '/src/profile', icon: 'CircleUser' },
 ]
 
@@ -158,7 +159,11 @@ export function isNavHrefActive(
     // Bare path is active only when no programme/type filter is applied,
     // so role-filtered siblings don't all light up together.
     const params = new URLSearchParams(search)
-    return !params.get('programme') && !params.get('type')
+    return (
+      !params.get('programme') &&
+      !params.get('type') &&
+      !params.get('section')
+    )
   }
   const expected = new URLSearchParams(query)
   const actual = new URLSearchParams(search)

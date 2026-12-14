@@ -1,7 +1,7 @@
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -10,6 +10,8 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ATTENDANCE_TREND } from '@/features/dashboard/mock-data'
 import { THEME } from '@/constants/theme'
+
+const LINE = '#5A9E7F'
 
 interface AttendanceTrendChartProps {
   title?: string
@@ -21,17 +23,39 @@ export function AttendanceTrendChart({
   description = 'Mock data for UI preview only',
 }: AttendanceTrendChartProps) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
+    <Card className="h-full rounded-2xl border-border/80 shadow-sm">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base font-semibold text-forest">{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
-      <CardContent className="h-64">
+      <CardContent className="h-64 pt-0">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={ATTENDANCE_TREND}>
-            <CartesianGrid strokeDasharray="3 3" stroke={THEME.border} />
-            <XAxis dataKey="day" tick={{ fontSize: 12 }} />
-            <YAxis domain={[70, 100]} tick={{ fontSize: 12 }} unit="%" />
+          <AreaChart
+            data={ATTENDANCE_TREND}
+            margin={{ top: 8, right: 8, left: -8, bottom: 0 }}
+          >
+            <defs>
+              <linearGradient id="attendanceFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={LINE} stopOpacity={0.22} />
+                <stop offset="100%" stopColor={LINE} stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="4 4" stroke={THEME.border} />
+            <XAxis
+              dataKey="day"
+              tick={{ fontSize: 12, fill: THEME.muted }}
+              tickLine={false}
+              axisLine={{ stroke: THEME.muted }}
+            />
+            <YAxis
+              domain={[70, 100]}
+              ticks={[70, 78, 86, 94, 100]}
+              unit="%"
+              tick={{ fontSize: 12, fill: THEME.muted }}
+              tickLine={false}
+              axisLine={{ stroke: THEME.muted }}
+              width={48}
+            />
             <Tooltip
               formatter={(value) => [`${value}%`, 'Attendance']}
               contentStyle={{
@@ -40,15 +64,16 @@ export function AttendanceTrendChart({
                 fontSize: '12px',
               }}
             />
-            <Line
+            <Area
               type="monotone"
               dataKey="rate"
-              stroke={THEME.chrome}
+              stroke={LINE}
               strokeWidth={2}
-              dot={{ r: 3, fill: THEME.gold }}
+              fill="url(#attendanceFill)"
+              dot={{ r: 3.5, fill: LINE, strokeWidth: 0 }}
               activeDot={{ r: 5 }}
             />
-          </LineChart>
+          </AreaChart>
         </ResponsiveContainer>
       </CardContent>
     </Card>

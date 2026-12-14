@@ -15,6 +15,10 @@ export interface ManagedUser {
   block: string
   gramPanchayat: string
   phone: string
+  /** Login ID for the account. */
+  email?: string
+  /** ISO date, YYYY-MM-DD. */
+  dob?: string
   lastReport: string
   status: ManagedUserStatus
 }
