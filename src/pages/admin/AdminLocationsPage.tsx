@@ -129,8 +129,8 @@ export function AdminLocationsPage() {
       <div className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         <AreasKpiCards items={areaKpis} />
 
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-8">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="min-w-0 space-y-4 lg:col-span-8">
             <BlocksCoverageTable
               rows={blocks}
               selectedBlockId={selectedBlock.id}
@@ -150,7 +150,7 @@ export function AdminLocationsPage() {
               onAddGp={() => resetForm('Gram Panchayat')}
             />
           </div>
-          <div className="lg:col-span-4">
+          <div className="min-w-0 lg:col-span-4">
             <AddAreaForm
               values={formValues}
               blockOptions={blockOptions}

@@ -33,10 +33,25 @@ interface UserFormDialogProps {
   onOpenChange: (open: boolean) => void
   mode: 'create' | 'edit'
   initialUser?: ManagedUser | null
+  /** Pins new and edited users to this role, e.g. on the SRC Members page. */
+  fixedRole?: ManagedUserRole
+  /** Emails already used by other accounts; login IDs must be unique. */
+  takenEmails?: string[]
   onSubmit: (user: Omit<ManagedUser, 'id'> & { id?: string }) => void
 }
 
-function buildFormState(initialUser?: ManagedUser | null) {
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function maxDobIso() {
+  const date = new Date()
+  date.setFullYear(date.getFullYear() - 18)
+  return date.toISOString().slice(0, 10)
+}
+
+function buildFormState(
+  initialUser?: ManagedUser | null,
+  fixedRole?: ManagedUserRole,
+) {
   if (initialUser) {
     return {
       name: initialUser.name,
@@ -44,16 +59,20 @@ function buildFormState(initialUser?: ManagedUser | null) {
       block: initialUser.block,
       gramPanchayat: initialUser.gramPanchayat,
       phone: initialUser.phone,
+      email: initialUser.email ?? '',
+      dob: initialUser.dob ?? '',
       lastReport: initialUser.lastReport,
       status: initialUser.status,
     }
   }
   return {
     name: '',
-    role: 'Teacher' as ManagedUserRole,
+    role: fixedRole ?? ('Teacher' as ManagedUserRole),
     block: 'Rangeilunda',
     gramPanchayat: '',
     phone: '',
+    email: '',
+    dob: '',
     lastReport: '—',
     status: 'Invited' as ManagedUserStatus,
   }
@@ -64,19 +83,31 @@ export function UserFormDialog({
   onOpenChange,
   mode,
   initialUser,
+  fixedRole,
+  takenEmails = [],
   onSubmit,
 }: UserFormDialogProps) {
-  const [form, setForm] = useState(() => buildFormState(initialUser))
+  const [form, setForm] = useState(() => buildFormState(initialUser, fixedRole))
+  const [emailError, setEmailError] = useState<string | null>(null)
+  const maxDob = maxDobIso()
+  const noun = fixedRole === 'SRC' ? 'SRC member' : 'user'
   const formKey = `${mode}-${initialUser?.id ?? 'new'}-${open ? 'open' : 'closed'}`
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent key={formKey} onOpenAutoFocus={() => setForm(buildFormState(mode === 'edit' ? initialUser : null))}>
+      <DialogContent
+        key={formKey}        onOpenAutoFocus={() => {
+          setForm(buildFormState(mode === 'edit' ? initialUser : null, fixedRole))
+          setEmailError(null)
+        }}
+      >
         <DialogHeader>
-          <DialogTitle>{mode === 'create' ? 'Add user' : 'Edit user'}</DialogTitle>
+          <DialogTitle>
+            {mode === 'create' ? `Add ${noun}` : `Edit ${noun}`}
+          </DialogTitle>
           <DialogDescription>
             {mode === 'create'
-              ? 'Create a new account for admin or field staff.'
+              ? `Create a new ${noun} account. They will sign in with this email.`
               : 'Update account details for this user.'}
           </DialogDescription>
         </DialogHeader>
@@ -85,13 +116,32 @@ export function UserFormDialog({
           className="space-y-4"
           onSubmit={(event) => {
             event.preventDefault()
-            if (!form.name.trim() || !form.phone.trim() || !form.gramPanchayat.trim()) {
+            if (
+              !form.name.trim() ||
+              !form.phone.trim() ||
+              !form.gramPanchayat.trim() ||
+              !form.dob
+            ) {
+              return
+            }
+            const email = form.email.trim().toLowerCase()
+            if (!EMAIL_PATTERN.test(email)) {
+              setEmailError('Enter a valid email address.')
+              return
+            }
+            const ownEmail = initialUser?.email?.toLowerCase()
+            if (
+              email !== ownEmail &&
+              takenEmails.some((taken) => taken.toLowerCase() === email)
+            ) {
+              setEmailError('This email is already used by another account.')
               return
             }
             onSubmit({
               id: initialUser?.id,
               ...form,
               name: form.name.trim(),
+              email,
               phone: form.phone.trim(),
               gramPanchayat: form.gramPanchayat.trim(),
             })
@@ -112,9 +162,45 @@ export function UserFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
+              <Label htmlFor="user-email">Email</Label>
+              <Input
+                id="user-email"
+                type="email"
+                autoComplete="off"
+                value={form.email}
+                onChange={(event) => {
+                  setEmailError(null)
+                  setForm((current) => ({ ...current, email: event.target.value }))
+                }}
+                placeholder="name@example.com"
+                aria-invalid={emailError ? true : undefined}
+                required
+              />
+              {emailError ? (
+                <p className="text-xs text-destructive">{emailError}</p>
+              ) : null}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="user-dob">Date of birth</Label>
+              <Input
+                id="user-dob"
+                type="date"
+                value={form.dob}
+                max={maxDob}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, dob: event.target.value }))
+                }
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
               <Label>Role</Label>
               <Select
                 value={form.role}
+                disabled={Boolean(fixedRole)}
                 onValueChange={(value) =>
                   setForm((current) => ({
                     ...current,

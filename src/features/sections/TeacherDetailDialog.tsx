@@ -21,13 +21,13 @@ import { cn } from '@/lib/utils'
 const STATUS_PILL: Record<TeacherRecord['status'], string> = {
   Active: 'bg-[#DDF3E4] text-[#1F6B43]',
   'On leave': 'bg-[#FEF3C7] text-[#92400E]',
-  Inactive: 'bg-[#EDE9FE] text-[#5B21B6]',
+  Inactive: 'bg-muted text-muted-foreground',
 }
 
 const STATUS_DOT: Record<TeacherRecord['status'], string> = {
   Active: 'bg-[#1F6B43]',
   'On leave': 'bg-[#D97706]',
-  Inactive: 'bg-[#7C3AED]',
+  Inactive: 'bg-muted-foreground',
 }
 
 interface TeacherDetailDialogProps {

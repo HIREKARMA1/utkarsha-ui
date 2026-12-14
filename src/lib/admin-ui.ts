@@ -16,18 +16,28 @@ export function parsePercent(value: string) {
   return Number.isFinite(parsed) ? parsed : 0
 }
 
+const PILL_TONE = 'bg-[#DDF3E4] text-[#1F6B43]'
+const AVATAR_TONE = 'bg-[#1F6B43] text-white'
+
 export const PROGRAMME_PILL = {
-  Yoga: 'bg-[#DDF3E4] text-[#1F6B43]',
-  Tuition: 'bg-[#E8E4F7] text-[#5B4B8A]',
-  Teacher: 'bg-[#E8E4F7] text-[#5B4B8A]',
-  SRC: 'bg-[#F6EBD2] text-[#8A6A2F]',
+  Yoga: PILL_TONE,
+  Tuition: PILL_TONE,
+  Teacher: PILL_TONE,
+  SRC: PILL_TONE,
 } as const
 
 export const PROGRAMME_AVATAR = {
-  Yoga: 'bg-[#1F6B43] text-white',
-  Tuition: 'bg-[#5B4B8A] text-white',
-  Teacher: 'bg-[#5B4B8A] text-white',
-  SRC: 'bg-[#C9A45A] text-white',
+  Yoga: AVATAR_TONE,
+  Tuition: AVATAR_TONE,
+  Teacher: AVATAR_TONE,
+  SRC: AVATAR_TONE,
+} as const
+
+export const PROGRAMME_AVATAR_SOFT = {
+  Yoga: PILL_TONE,
+  Tuition: PILL_TONE,
+  Teacher: PILL_TONE,
+  SRC: PILL_TONE,
 } as const
 
 export function attendanceBarClass(rate: number) {

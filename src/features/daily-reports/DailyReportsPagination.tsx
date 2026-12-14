@@ -70,7 +70,7 @@ export function DailyReportsPagination({
               onClick={() => onPageChange(page - 1)}
               disabled={page <= 1}
               className={cn(
-                'border border-forest text-forest hover:bg-gold hover:text-gold-foreground',
+                'border border-border bg-card text-muted-foreground hover:bg-muted',
                 page <= 1 && 'pointer-events-none opacity-50',
               )}
             />
@@ -98,7 +98,7 @@ export function DailyReportsPagination({
               onClick={() => onPageChange(page + 1)}
               disabled={page >= totalPages}
               className={cn(
-                'bg-forest text-forest-foreground hover:bg-forest/90',
+                'border border-border bg-card text-forest hover:bg-muted',
                 page >= totalPages && 'pointer-events-none opacity-50',
               )}
             />

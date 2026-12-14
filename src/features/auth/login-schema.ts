@@ -3,15 +3,8 @@ import type { UserRole } from '@/types'
 import { DASHBOARD_PATH_BY_ROLE } from '@/config/navigation'
 
 export const loginSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, 'Email is required')
-    .email('Enter a valid email address'),
-  password: z
-    .string()
-    .min(1, 'Password is required')
-    .min(6, 'Password must be at least 6 characters'),
+  username: z.string().trim().min(1, 'Email or username is required'),
+  password: z.string().min(1, 'Password is required'),
   remember: z.boolean().optional(),
 })
 
@@ -29,28 +22,28 @@ export const DEMO_ACCOUNTS: Array<{
     label: 'Administrator',
     email: 'admin@utkarsha.local',
     password: 'password123',
-    hint: 'View reports, photos & SRC cases',
+    hint: 'Users, programs and overall management',
   },
   {
     role: 'YOGA_TEACHER',
     label: 'Yoga Teacher',
     email: 'yoga.teacher@utkarsha.local',
     password: 'password123',
-    hint: 'Sessions, photos & attendance',
+    hint: 'Sessions and activities',
   },
   {
     role: 'TEACHER',
     label: 'Tuition Teacher',
     email: 'tuition.teacher@utkarsha.local',
     password: 'password123',
-    hint: 'Classes, students & reports',
+    hint: 'Classes and students',
   },
   {
     role: 'SRC',
     label: 'SRC Worker',
     email: 'src.worker@utkarsha.local',
     password: 'password123',
-    hint: 'Scheme applications & updates',
+    hint: 'Field activities and updates',
   },
 ]
 
@@ -86,16 +79,12 @@ export function authenticateDemoLogin(
     }
   }
 
-  if (password.length < 6) {
-    return { ok: false, message: 'Password must be at least 6 characters.' }
-  }
-
   const role = resolveRoleFromEmail(normalized)
   if (!role) {
     return {
       ok: false,
       message:
-        'Unknown account. Use a demo email below or include admin/yoga/teacher/src in the address.',
+        'Unable to sign in. Check your credentials or request access from your Administrator.',
     }
   }
 

@@ -28,6 +28,8 @@ interface UsersToolbarProps {
   onBlockChange: (value: string) => void
   status: string
   onStatusChange: (value: string) => void
+  /** Role-scoped pages (e.g. SRC Members) hide the category tabs and role filter. */
+  scoped?: boolean
 }
 
 export function UsersToolbar({
@@ -42,10 +44,11 @@ export function UsersToolbar({
   onBlockChange,
   status,
   onStatusChange,
+  scoped = false,
 }: UsersToolbarProps) {
   return (
     <div className="space-y-4 border-b border-border px-4 py-4 sm:px-6">
-      <div className="flex flex-wrap gap-2">
+      <div className={cn('flex flex-wrap gap-2', scoped && 'hidden')}>
         {categoryCounts.map((item) => {
           const active = category === item.key
           return (
@@ -73,28 +76,35 @@ export function UsersToolbar({
           <Input
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search name or phone"
-            aria-label="Search name or phone"
+            placeholder="Search name, email or phone"
+            aria-label="Search name, email or phone"
             className="h-10 rounded-lg border-border bg-card pl-9 shadow-sm"
           />
         </div>
 
-        <div className="grid flex-1 gap-3 sm:grid-cols-3">
-          <Select value={role} onValueChange={onRoleChange}>
-            <SelectTrigger
-              aria-label="Filter by role"
-              className="h-10 w-full rounded-lg border-border bg-card shadow-sm"
-            >
-              <SelectValue placeholder="All roles" />
-            </SelectTrigger>
-            <SelectContent>
-              {USER_ROLE_FILTERS.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {option}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div
+          className={cn(
+            'grid flex-1 gap-3',
+            scoped ? 'sm:grid-cols-2' : 'sm:grid-cols-3',
+          )}
+        >
+          {scoped ? null : (
+            <Select value={role} onValueChange={onRoleChange}>
+              <SelectTrigger
+                aria-label="Filter by role"
+                className="h-10 w-full rounded-lg border-border bg-card shadow-sm"
+              >
+                <SelectValue placeholder="All roles" />
+              </SelectTrigger>
+              <SelectContent>
+                {USER_ROLE_FILTERS.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
 
           <Select value={block} onValueChange={onBlockChange}>
             <SelectTrigger

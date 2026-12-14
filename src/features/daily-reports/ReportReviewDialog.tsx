@@ -32,7 +32,7 @@ function programmeHint(programme: DailyReportRow['programme']) {
   if (programme === 'Teacher') {
     return 'Tuition class report — verify attendance figure and class photo.'
   }
-  return 'SRC (Jana Seba Kendra) update — verify schemes/applicants handled today.'
+  return 'SRC update — verify schemes/applicants handled today.'
 }
 
 export function ReportReviewDialog({
